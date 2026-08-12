@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI Roof Reports</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0F1A14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AI Roof Reports">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F1A14;--bg2:#1C2E22;--bg3:#243829;--g1:#2D5A3D;--g2:#3D7A54;--g3:#5AAA72;--gl:#E8F2EC;--t1:#E8F2EC;--t2:#9BB8A3;--t3:#5A7A62;--bdr:rgba(90,170,114,0.15);--bdr2:#2D5A3D;--r:10px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;font-size:15px}
+/* HEADER */
+#sticky-top-wrap{position:sticky;top:0;z-index:300}
+#app-header{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:calc(13px + env(safe-area-inset-top)) 20px 13px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:'DM Serif Display',serif;font-size:19px;color:var(--g3);line-height:1}
+.brand small{font-family:'DM Sans',sans-serif;font-size:10px;color:var(--t3);font-weight:400;display:block;letter-spacing:.8px;margin-top:2px;text-transform:uppercase}
+.hdr-btns{display:flex;gap:8px}
+/* STEP NAV */
+#step-nav{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:0 20px;display:flex;overflow-x:auto;scrollbar-width:none}
+#step-nav::-webkit-scrollbar{display:none}
+.stab{flex-shrink:0;padding:11px 14px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;white-space:nowrap}
+.stab:hover{color:var(--t2)}
+.stab.active{color:var(--g3);border-bottom-color:var(--g3)}
+.stab.done{color:var(--t2)}
+.stab.done::after{content:' ✓';color:var(--g3)}
+/* MAIN */
+#main{max-width:880px;margin:0 auto;padding:24px 20px calc(80px + env(safe-area-inset-bottom))}
+.step-panel{display:none}
+.step-panel.active{display:block}
+/* OUTPUT */
+/* TYPOGRAPHY */
+.sec-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--gl);margin-bottom:5px}
+.sec-sub{font-size:13px;color:var(--t3);margin-bottom:22px}
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.card-head{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--g3);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-head::after{content:'';flex:1;height:1px;background:var(--bdr)}
+/* FORM */
+.frow{display:grid;gap:13px;margin-bottom:13px}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:1fr 1fr 1fr}
+.c1{grid-template-columns:1fr}
+@media(max-width:580px){.c2,.c3{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:5px}
+label{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t2)}
+input[type=text],input[type=date],input[type=email],input[type=tel],input[type=number],select,textarea{background:var(--bg);border:1px solid var(--g1);border-radius:7px;color:var(--t1);font-family:'DM Sans',sans-serif;font-size:16px;padding:11px 12px;width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g3)}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+select option{background:#1C2E22}
+/* CONDITION BTNS */
+.cgrp{display:flex;gap:5px;flex-wrap:wrap}
+.cbtn{padding:5px 11px;border-radius:5px;border:1px solid var(--bdr);font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t3);transition:all .15s}
+.cbtn[data-v=good].on{background:rgba(76,175,80,.2);color:#4CAF50;border-color:#4CAF50}
+.cbtn[data-v=fair].on{background:rgba(255,152,0,.2);color:#FF9800;border-color:#FF9800}
+.cbtn[data-v=poor].on{background:rgba(244,67,54,.2);color:#F44336;border-color:#F44336}
+.cbtn[data-v=na].on{background:rgba(96,125,139,.2);color:#90A4AE;border-color:#607D8B}
+.cbtn.on{background:rgba(90,170,114,.18);color:var(--g3);border-color:var(--g2)}
+
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.rt-chip{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:var(--t2);text-align:left;transition:all .15s;line-height:1.25}
+.rt-chip:hover{border-color:var(--g2)}
+.rt-chip .rt-box{flex:0 0 16px;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--g1);display:flex;align-items:center;justify-content:center;transition:all .15s}
+.rt-chip .rt-box svg{width:10px;height:10px;opacity:0;transition:opacity .15s}
+.rt-chip.on{background:rgba(90,170,114,.12);border-color:var(--g3);color:var(--t1)}
+.rt-chip.on .rt-box{background:var(--g3);border-color:var(--g3)}
+.rt-chip.on .rt-box svg{opacity:1}
+@media (max-width:640px){.rt-grid{grid-template-columns:1fr 1fr}.rt-chip{padding:12px 10px;font-size:12px;min-height:44px}}
+/* INSPECTION */
+.zone-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g3);padding:12px 0 8px;border-bottom:1px solid var(--bdr);margin-bottom:2px}
+.insp-row{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.insp-row:last-child{border-bottom:none}
+@media(max-width:580px){.insp-row{grid-template-columns:1fr}}
+.insp-name{font-size:13px;font-weight:500;color:var(--t1)}
+.insp-hint{font-size:11px;color:var(--t3);margin-top:2px}
+.insp-right{display:flex;flex-direction:column;gap:7px}
+.insp-notes{background:var(--bg);border:1px solid var(--g1);border-radius:6px;color:var(--t1);font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 10px;width:100%;resize:none;min-height:50px;transition:border-color .15s}
+.insp-notes:focus{outline:none;border-color:var(--g3)}
+/* OVERHEAD MAP */
+#map-area{margin-bottom:20px}
+.map-upload-box{border:2px dashed var(--g1);border-radius:var(--r);padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .2s}
+.map-upload-box:hover{border-color:var(--g3)}
+.map-icon{font-size:34px;margin-bottom:10px}
+.map-upload-text{font-size:14px;color:var(--t2)}
+.map-upload-sub{font-size:12px;color:var(--t3);margin-top:4px}
+#map-upload-input{display:none}
+#map-wrapper{overflow-x:auto;max-width:100%;margin-bottom:14px}
+#map-container{position:relative;display:inline-block;cursor:crosshair;border-radius:var(--r);overflow:hidden;border:1px solid var(--bdr);min-width:100%}
+#map-container.idle{cursor:default}
+#map-img{display:block;max-width:100%;height:auto;max-height:500px;object-fit:contain;min-width:300px;width:100%}
+.map-pin{position:absolute;transform:translate(-50%,-100%);z-index:10;cursor:pointer}
+.pin-bubble{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pin-bubble span{transform:rotate(45deg)}
+#drop-banner{background:var(--g1);color:var(--gl);font-size:13px;font-weight:600;padding:10px 16px;border-radius:8px;margin-bottom:10px;display:none;align-items:center;gap:8px}
+#drop-banner.on{display:flex}
+.cancel-drop{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.3);color:var(--gl);border-radius:5px;padding:3px 10px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+/* OBS CARDS */
+#obs-list{}
+.obs-card{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.obs-card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--bdr)}
+.obs-num-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.obs-preview-title{flex:1;font-size:13px;font-weight:500;color:var(--t1)}
+.obs-pri-badge{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.b-immediate{background:rgba(244,67,54,.2);color:#F44336}
+.b-urgent{background:rgba(255,152,0,.2);color:#FF9800}
+.b-season{background:rgba(255,193,7,.2);color:#FFC107}
+.b-monitor{background:rgba(76,175,80,.2);color:#4CAF50}
+.b-maint{background:rgba(120,144,156,.2);color:#90A4AE}
+.obs-body{padding:16px}
+.obs-top-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.pin-btn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;border:1px solid var(--g1);background:var(--bg2);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.pin-btn:hover,.pin-btn.pinned{border-color:var(--g3);color:var(--g3)}
+.pin-btn.pinned{background:rgba(45,90,61,.2)}
+.obs-del{margin-left:auto;padding:6px 12px;border-radius:6px;border:1px solid rgba(244,67,54,.3);background:none;color:#F44336;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+.obs-del:hover{background:rgba(244,67,54,.1)}
+/* PRIORITY */
+.pgrp{display:flex;gap:5px;flex-wrap:wrap}
+.pbtn{padding:5px 10px;border-radius:5px;border:1px solid var(--bdr);font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;cursor:pointer;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t3);transition:all .15s}
+.pbtn[data-p=immediate].on{background:rgba(244,67,54,.2);color:#F44336;border-color:#F44336}
+.pbtn[data-p=urgent].on{background:rgba(255,152,0,.2);color:#FF9800;border-color:#FF9800}
+.pbtn[data-p=season].on{background:rgba(255,193,7,.2);color:#FFC107;border-color:#FFC107}
+.pbtn[data-p=monitor].on{background:rgba(76,175,80,.2);color:#4CAF50;border-color:#4CAF50}
+.pbtn[data-p=maint].on{background:rgba(120,144,156,.2);color:#90A4AE;border-color:#78909C}
+/* PHOTOS */
+.photo-drop{border:1px dashed var(--g1);border-radius:8px;padding:12px;text-align:center;cursor:pointer;font-size:12px;color:var(--t3);transition:border-color .15s}
+.photo-drop:hover{border-color:var(--g3);color:var(--t2)}
+.photo-drop input{display:none}
+.photo-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pt-wrap{position:relative}
+.pt-img{width:68px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--bdr);display:block}
+.pt-rm{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:#F44336;color:#fff;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
+/* ADD OBS */
+#add-obs-btn{width:100%;padding:14px;border-radius:var(--r);border:2px dashed var(--g1);background:rgba(45,90,61,.08);color:var(--g3);font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin-top:6px}
+#add-obs-btn:hover{border-color:var(--g3);background:rgba(45,90,61,.18)}
+/* OBS STATS */
+.obs-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.ostat{flex:1;min-width:90px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;text-align:center}
+.ostat-n{font-family:'DM Serif Display',serif;font-size:22px;color:var(--t1)}
+.ostat-l{font-size:10px;color:var(--t3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+/* SCOPE CHECKBOXES */
+.scope-list{display:flex;flex-direction:column;gap:8px}
+.scope-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border:1px solid var(--bdr);border-radius:7px;cursor:pointer}
+.scope-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--g3);flex-shrink:0}
+.scope-item-text{font-size:13px;color:var(--t1)}
+/* OVERALL CONDITION */
+.oc-group{display:flex;gap:6px;flex-wrap:wrap}
+.oc-btn{flex:1;min-width:80px;padding:10px 6px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg);color:var(--t3);font-size:11px;font-weight:700;text-align:center;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;text-transform:uppercase;letter-spacing:.3px}
+.oc-btn[data-c=excellent].on{background:rgba(76,175,80,.2);color:#4CAF50;border-color:#4CAF50}
+.oc-btn[data-c=good].on{background:rgba(139,195,74,.2);color:#8BC34A;border-color:#8BC34A}
+.oc-btn[data-c=fair].on{background:rgba(255,193,7,.2);color:#FFC107;border-color:#FFC107}
+.oc-btn[data-c=poor].on{background:rgba(255,152,0,.2);color:#FF9800;border-color:#FF9800}
+.oc-btn[data-c=critical].on{background:rgba(244,67,54,.2);color:#F44336;border-color:#F44336}
+/* PRICE SUMMARY */
+.price-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:16px 20px;margin-top:16px}
+.price-box-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;color:var(--t2);border-bottom:1px solid var(--bdr)}
+.price-box-row:last-child{border-bottom:none;color:var(--t1);font-weight:700;font-size:15px;padding-top:10px;margin-top:4px}
+.price-box-total{font-family:'DM Serif Display',serif;font-size:20px;color:var(--g3)}
+/* BTNS */
+.btn{padding:10px 20px;border-radius:8px;border:1px solid var(--g1);background:var(--g1);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn:hover{background:var(--g2);border-color:var(--g2)}
+.btn-primary{background:var(--g3);border-color:var(--g3);color:var(--bg)}
+.btn-primary:hover{background:#6BC882;border-color:#6BC882}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-outline{background:transparent;color:var(--g3);border-color:var(--g2)}
+.btn-outline:hover{background:var(--g1)}
+.btn-danger{background:transparent;color:#F44336;border-color:rgba(244,67,54,.4)}
+.btn-danger:hover{background:rgba(244,67,54,.1)}
+.nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:24px;flex-wrap:wrap}
+/* REPORT - white output */
+.rpt{background:#fff;color:#1a1a1a;border-radius:var(--r);overflow:hidden;font-family:'DM Sans',sans-serif;margin-top:0}
+.rpt-hdr{background:#0F1A14;padding:26px 32px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.rpt-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#5AAA72;line-height:1}
+.rpt-logo small{font-family:'DM Sans',sans-serif;font-size:10px;color:#9BB8A3;font-weight:400;display:block;margin-top:3px;letter-spacing:.8px}
+.rpt-logo .rpt-addr{font-family:'DM Sans',sans-serif;font-size:11px;color:#5A7A62;font-weight:400;margin-top:4px}
+.rpt-meta-right{text-align:right;font-size:12px;color:#9BB8A3}
+.rpt-sec{padding:22px 32px;border-bottom:1px solid #eee}
+.rpt-sec:last-child{border-bottom:none}
+.rpt-h1{font-family:'DM Serif Display',serif;font-size:18px;color:#0F1A14;margin-bottom:3px}
+.rpt-h2{font-family:'DM Serif Display',serif;font-size:15px;color:#2D5A3D;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #E8F2EC}
+.rpt-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px}
+.rpt-info-item{font-size:13px;color:#555}
+.rpt-info-item strong{color:#1a1a1a;font-weight:600}
+/* Condition badge report */
+.rcb{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.rc-excellent{background:#E8F5E9;color:#2E7D32}
+.rc-good{background:#F1F8E9;color:#558B2F}
+.rc-fair{background:#FFF8E1;color:#F9A825}
+.rc-poor{background:#FFF3E0;color:#E65100}
+.rc-critical{background:#FFEBEE;color:#C62828}
+/* Insp table */
+.insp-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.insp-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:7px 10px;text-align:left;border-bottom:1px solid #e0e0e0}
+.insp-tbl td{padding:7px 10px;border-bottom:1px solid #f0f0f0;color:#333;vertical-align:top}
+.insp-tbl tr:last-child td{border-bottom:none}
+.cond-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;flex-shrink:0}
+/* Report map */
+.rpt-map-wrap{position:relative;display:inline-block;max-width:100%}
+.rpt-map-wrap img{max-width:100%;display:block;border-radius:6px;border:1px solid #e0e0e0}
+.rpt-pin{position:absolute;transform:translate(-50%,-100%)}
+.rpt-pin-b{width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.rpt-pin-b span{transform:rotate(45deg)}
+/* Obs in report */
+.rpt-obs{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #f0f0f0}
+.rpt-obs:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.rpt-obs-hdr{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.rpt-obs-num{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+.rpt-obs-title{font-weight:600;font-size:14px;color:#1a1a1a;flex:1}
+.rpt-pb{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.rpt-obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+@media(max-width:580px){.rpt-obs-grid,.rpt-info-grid{grid-template-columns:1fr}}
+.rof{font-size:13px}
+.rof-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:3px}
+.rof-val{color:#333;line-height:1.55}
+.rpt-photos{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.rpt-photos img{width:76px;height:76px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
+/* Pricing table */
+.price-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.price-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:8px 12px;text-align:left;border-bottom:1px solid #e0e0e0}
+.price-tbl th:last-child,.price-tbl td:last-child{text-align:right}
+.price-tbl td{padding:8px 12px;border-bottom:1px solid #f0f0f0;color:#333;vertical-align:top}
+.price-tbl .tot td{font-weight:700;background:#f9f9f9;border-top:2px solid #ddd}
+/* Sig block */
+.sig-block{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+@media(max-width:480px){.sig-block{grid-template-columns:1fr}}
+.sig-line{border-top:1px solid #ccc;padding-top:6px;font-size:11px;color:#888;margin-top:44px}
+/* Exclusions */
+.excl-list{list-style:none;font-size:12px;color:#555;line-height:1.7}
+.excl-list li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid #f5f5f5}
+.excl-list li::before{content:'—';color:#bbb;flex-shrink:0}
+.excl-list li:last-child{border-bottom:none}
+.excl-list strong{color:#333}
+.boiler{font-size:13px;color:#444;line-height:1.65}
+/* PRINT */
+/* ── MOBILE / TOUCH TARGET TUNING ──
+   Applies to phones — enlarges anything meant to be tapped with a thumb,
+   since technicians fill this out on a job site, not with a mouse. */
+@media (max-width: 640px) {
+  button, .btn, .stab, a { touch-action: manipulation; }
+  .cbtn{padding:10px 14px;font-size:12px;min-height:38px}
+  .pbtn{padding:9px 13px;font-size:11px;min-height:36px}
+  .pin-btn{padding:11px 16px;font-size:13px;min-height:44px}
+  .obs-del{padding:10px 16px;font-size:13px;min-height:44px}
+  .btn{padding:12px 20px;font-size:14px;min-height:44px}
+  .btn-sm{padding:10px 16px;font-size:13px;min-height:40px}
+  .pt-rm{width:24px;height:24px;font-size:13px;top:-6px;right:-6px}
+  .pt-img{width:80px;height:80px}
+  .oc-btn{padding:13px 6px;font-size:12px;min-height:44px}
+  .cancel-drop{padding:8px 14px;font-size:13px;min-height:36px}
+  .obs-num-dot{width:30px;height:30px;font-size:13px}
+  .map-pin .pin-bubble{width:32px;height:32px}
+  #add-obs-btn{padding:16px;font-size:15px;min-height:52px}
+  .stab{padding:13px 14px;font-size:12px}
+  .sec-title{font-size:20px}
+  .card{padding:16px}
+}
+
+/* Note: print/PDF pagination CSS now lives only inside the exported
+   office report (buildOfficeReportHTML) — the field app itself has no
+   print view anymore, so this block was removed. */
+@media print{
+@page{size:letter;margin:0.5in}
+}
+/* MISC */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--g1);border-radius:3px}
+.divider{height:1px;background:var(--bdr);margin:18px 0}
+.tip{font-size:11px;color:var(--t3);font-style:italic;margin-top:4px}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:3px 9px;border-radius:4px;font-size:11px;font-weight:600;background:var(--bg2);color:var(--t3);border:1px solid var(--bdr)}
+</style>
+</head>
+<body>
+
+<!-- APP HEADER -->
+<div id="sticky-top-wrap">
+<div id="app-header">
+  <div class="brand">ALTERA<small>Roof Services Ltd.</small></div>
+  <div class="hdr-btns">
+    <button class="btn btn-sm btn-outline" onclick="saveProgress()">💾 Save</button>
+    <button class="btn btn-sm btn-danger" onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<!-- STEP NAV -->
+<div id="step-nav">
+  <div class="stab active" data-step="1" onclick="goTo(1)">01 · Property</div>
+  <div class="stab" data-step="2" onclick="goTo(2)">02 · Roof System</div>
+  <div class="stab" data-step="3" onclick="goTo(3)">03 · Inspection</div>
+  <div class="stab" data-step="4" onclick="goTo(4)">04 · Observations</div>
+  <div class="stab" data-step="5" onclick="goTo(5)">05 · Summary</div>
+</div>
+</div>
+
+<!-- MAIN FORM AREA -->
+<div id="main">
+
+<!-- ═══════════ STEP 1: PROPERTY ═══════════ -->
+<div class="step-panel active" id="step1">
+  <div class="sec-title">Property &amp; Contact</div>
+  <div class="sec-sub">Job details and client information</div>
+  <div class="card">
+    <div class="card-head">Report Info</div>
+    <div class="frow c3">
+      <div class="fg"><label>Report Date</label><input type="date" id="f-reportDate"></div>
+      <div class="fg"><label>Report / Proposal #</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="f-reportNum" placeholder="e.g. AR-2026-0811-01" style="flex:1">
+          <button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;flex:0 0 auto" onclick="generateReportNum()">🔄 Generate</button>
+        </div>
+      </div>
+      <div class="fg"><label>Inspector Name</label><input type="text" id="f-inspector" placeholder="Klayton Mawdsley"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">Property / Job Site</div>
+    <div class="frow c1">
+      <div class="fg"><label>Property Name / Building Name</label><input type="text" id="f-propName" placeholder="e.g. Riverview Plaza, 123 Main Building"></div>
+    </div>
+    <div class="frow c2">
+      <div class="fg"><label>Job Site Address</label><input type="text" id="f-address" placeholder="Street address where the inspection took place"></div>
+      <div class="fg"><label>City</label><input type="text" id="f-city" placeholder="City"></div>
+    </div>
+    <div class="frow c3">
+      <div class="fg"><label>Province</label>
+        <select id="f-province">
+          <option value="BC" selected>BC</option><option value="AB">AB</option><option value="SK">SK</option><option value="MB">MB</option><option value="ON">ON</option><option value="QC">QC</option><option value="NS">NS</option><option value="NB">NB</option><option value="NL">NL</option><option value="PE">PE</option><option value="YT">YT</option><option value="NT">NT</option><option value="NU">NU</option>
+        </select>
+      </div>
+      <div class="fg"><label>Postal Code</label><input type="text" id="f-postal" placeholder="V0X 0X0"></div>
+      <div class="fg"><label>Property Type</label>
+        <select id="f-propType">
+          <option value="">— Select —</option>
+          <option value="commercial">Commercial</option>
+          <option value="residential">Residential</option>
+          <option value="strata-multi">Strata / Multifamily</option>
+          <option value="industrial">Industrial</option>
+          <option value="institutional">Institutional / Municipal</option>
+          <option value="retail">Retail</option>
+          <option value="mixed-use">Mixed Use</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow c2">
+      <div class="fg"><label>Approx. Building Age</label><input type="text" id="f-bldgAge" placeholder="e.g. 25 years, 1998"></div>
+      <div class="fg"><label># of Storeys</label><input type="number" id="f-storeys" placeholder="e.g. 4" min="1"></div>
+    </div>
+    <div class="frow c1">
+      <div class="fg"><label>Access Notes</label><textarea id="f-access" placeholder="Roof access location, key required, hazards, etc."></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">Owner / Client Contact</div>
+    <div style="font-size:11px;color:var(--t3);margin-bottom:12px">This is the person/company to bill or send the report to — separate from the job site above. Their address only needs filling in if mail should go somewhere other than the property.</div>
+    <div class="frow c2">
+      <div class="fg"><label>Owner / Contact Name</label><input type="text" id="f-ownerName" placeholder="Full name"></div>
+      <div class="fg"><label>Company / Organization</label><input type="text" id="f-ownerCo" placeholder="Company name"></div>
+    </div>
+    <div class="frow c2">
+      <div class="fg"><label>Phone</label><input type="tel" id="f-ownerPhone" placeholder="(604) 000-0000"></div>
+      <div class="fg"><label>Email</label><input type="email" id="f-ownerEmail" placeholder="email@example.com"></div>
+    </div>
+    <div class="frow c1">
+      <div class="fg"><label>Owner Mailing Address <span style="font-weight:400;color:var(--t3);text-transform:none">(only if different from job site)</span></label><input type="text" id="f-ownerAddress" placeholder="Leave blank if mail goes to the job site address"></div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <span></span>
+    <button class="btn btn-primary" onclick="goTo(2)">Next: Roof System →</button>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 2: ROOF SYSTEM ═══════════ -->
+<div class="step-panel" id="step2">
+  <div class="sec-title">Roof System Details</div>
+  <div class="sec-sub">Document the existing roof system before inspection</div>
+  <div class="card">
+    <div class="card-head">System Overview</div>
+    <div class="fg" style="margin-bottom:18px">
+      <label>Roof System Type(s)</label>
+      <div style="font-size:11px;color:var(--t3);margin-bottom:8px">Select all that apply — a property can have more than one system (e.g. a sloped shingle roof + a flat SBS section + a liquid membrane over a gutter)</div>
+      <div id="roof-type-chips" class="rt-grid"></div>
+    </div>
+    <div class="frow c3">
+      <div class="fg"><label>Slope Type</label>
+        <select id="f-slopeType">
+          <option value="">— Select —</option>
+          <option value="flat">Flat (0–½:12)</option>
+          <option value="low-slope">Low Slope (½–2:12)</option>
+          <option value="conventional">Conventional (2–4:12)</option>
+          <option value="steep">Steep Slope (4:12+)</option>
+          <option value="mixed">Mixed</option>
+        </select>
+      </div>
+      <div class="fg"><label>Approx. Age (years)</label><input type="number" id="f-roofAge" placeholder="e.g. 12" min="0"></div>
+      <div class="fg"><label>Approx. Area</label><input type="text" id="f-roofArea" placeholder="e.g. 8,500 sq ft"></div>
+    </div>
+    <div class="frow c2">
+      <div class="fg"><label>Known Layers</label><input type="number" id="f-layers" placeholder="e.g. 2" min="1" max="10"></div>
+      <div class="fg"><label>Manufacturer / Brand</label><input type="text" id="f-mfr" placeholder="e.g. Soprema, Firestone, GAF"></div>
+    </div>
+    <div class="frow c3">
+      <div class="fg"><label>Last Serviced / Repaired</label><input type="text" id="f-lastService" placeholder="e.g. Spring 2023, Unknown"></div>
+      <div class="fg"><label>Warranty Status</label>
+        <select id="f-warranty">
+          <option value="unknown">Unknown</option>
+          <option value="active">Active Warranty</option>
+          <option value="expired">Expired</option>
+          <option value="none">No Warranty</option>
+        </select>
+      </div>
+      <div class="fg"><label>Warranty Expiry (if known)</label><input type="text" id="f-warrantyExp" placeholder="e.g. Oct 2027, N/A"></div>
+    </div>
+    <div class="frow c1">
+      <div class="fg"><label>Known Repair / Leak History</label><textarea id="f-repairHistory" placeholder="Describe any known repairs, recurring leaks, or previous work..."></textarea></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">Inspection Conditions</div>
+    <div class="frow c2">
+      <div class="fg"><label>Weather at Time of Inspection</label><input type="text" id="f-weather" placeholder="e.g. Partly cloudy, 14°C, dry"></div>
+      <div class="fg"><label>Temperature (°C)</label><input type="number" id="f-temp" placeholder="e.g. 14"></div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(1)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(3)">Next: Inspection →</button>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 3: INSPECTION CHECKLIST ═══════════ -->
+<div class="step-panel" id="step3">
+  <div class="sec-title">General Inspection</div>
+  <div class="sec-sub">Rate condition of each component. Specific deficiencies get added as Observations in Step 4.</div>
+  <div class="card" id="insp-zones"></div>
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(2)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(4)">Next: Observations →</button>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 4: OBSERVATIONS ═══════════ -->
+<div class="step-panel" id="step4">
+  <div class="sec-title">Observations &amp; Deficiencies</div>
+  <div class="sec-sub">Upload an overhead view of the roof, then add each observation with a pin location.</div>
+
+  <!-- Overhead map area -->
+  <div id="map-area">
+    <div class="card">
+      <div class="card-head">Overhead Roof View</div>
+      <div id="map-upload-box" class="map-upload-box" onclick="document.getElementById('map-upload-input').click()">
+        <div class="map-icon">🛰️</div>
+        <div class="map-upload-text">Upload Overhead / Aerial View</div>
+        <div class="map-upload-sub">Screenshot from Google Maps, drone photo, or site plan — any image works</div>
+        <input type="file" id="map-upload-input" accept="image/*" onchange="handleMapUpload(this)">
+      </div>
+      <div style="display:flex;justify-content:center;margin:2px 0 14px">
+        <button type="button" class="btn btn-sm btn-outline" onclick="event.stopPropagation();autoFillMap()" id="auto-map-btn">🗺️ Auto-Fill from Property Address</button>
+      </div>
+      <div id="drop-banner">
+        <span id="drop-text">Click on the map to place the pin</span>
+        <button class="cancel-drop" style="border-color:var(--g3);color:var(--g3);margin-left:8px" onclick="finishDrop()">✓ Done</button>
+        <button class="cancel-drop" onclick="cancelDrop()">✕ Cancel</button>
+      </div>
+      <div id="map-wrapper" style="display:none">
+        <div id="map-container" class="idle" onclick="onMapClick(event)">
+          <img id="map-img" src="" alt="Overhead view">
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-sm btn-outline" onclick="document.getElementById('map-upload-input').click()">Replace Image</button>
+          <div id="map-zoom-controls" style="display:none;gap:6px;align-items:center;flex-wrap:wrap">
+            <span style="font-size:11px;color:var(--t3)">Zoom:</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="adjustMapZoom(-1)">− Wider</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="adjustMapZoom(1)">+ Closer</button>
+            <span style="font-size:11px;color:var(--t3);margin-left:8px">Nudge:</span>
+            <button type="button" class="btn btn-sm btn-outline" onclick="panMap('left')" title="Pan left">←</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="panMap('up')" title="Pan up">↑</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="panMap('down')" title="Pan down">↓</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="panMap('right')" title="Pan right">→</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="recenterMap()" title="Reset back to the geocoded address">⟳ Recenter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Obs stats -->
+  <div class="obs-stats" id="obs-stats"></div>
+
+  <!-- Observation cards -->
+  <div id="obs-list"></div>
+
+  <button id="add-obs-btn" onclick="addObs()">+ Add Observation</button>
+
+  <div class="nav-row" style="margin-top:20px">
+    <button class="btn btn-outline" onclick="goTo(3)">← Back</button>
+    <button class="btn btn-primary" onclick="goTo(5)">Next: Summary →</button>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 5: SUMMARY ═══════════ -->
+<div class="step-panel" id="step5">
+  <div class="sec-title">Summary &amp; Report</div>
+  <div class="sec-sub">Finalize findings and configure report output</div>
+  <div class="card">
+    <div class="card-head">Overall Roof Condition</div>
+    <div class="oc-group">
+      <div class="oc-btn" data-c="excellent" onclick="setOverall(this)">Excellent</div>
+      <div class="oc-btn" data-c="good" onclick="setOverall(this)">Good</div>
+      <div class="oc-btn" data-c="fair" onclick="setOverall(this)">Fair</div>
+      <div class="oc-btn" data-c="poor" onclick="setOverall(this)">Poor</div>
+      <div class="oc-btn" data-c="critical" onclick="setOverall(this)">Critical</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">Inspector Notes &amp; Executive Summary</div>
+    <div class="frow c1">
+      <div class="fg"><label>Executive Summary</label><textarea id="f-summary" rows="4" placeholder="Brief overall summary of inspection findings for the client..."></textarea></div>
+    </div>
+    <div class="frow c1">
+      <div class="fg"><label>Recommended Next Steps / Scope</label><textarea id="f-scope" rows="3" placeholder="Recommended scope of maintenance or repair work..."></textarea></div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-outline" onclick="goTo(4)">← Back</button>
+    <button class="btn btn-primary" id="submit-office-btn" onclick="submitToOffice()" style="padding:12px 28px;font-size:14px">📤 Submit to Office</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- Hidden working container — buildReport() renders into this so
+     buildOfficeReportHTML() can pull the finished markup out of it.
+     Never shown to the technician; there's no preview step anymore. -->
+<div id="rpt-body" style="display:none"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const S = {
+  reportDate: new Date().toISOString().split('T')[0],
+  reportNum: '', inspector: 'Klayton Mawdsley',
+  propName: '', address: '', city: '', province: 'BC', postal: '', propType: '',
+  ownerName: '', ownerCo: '', ownerPhone: '', ownerEmail: '', ownerAddress: '',
+  bldgAge: '', storeys: '', access: '',
+  roofType: '', roofTypes: [], slopeType: '', roofAge: '', roofArea: '', layers: '',
+  mfr: '', lastService: '', warranty: 'unknown', warrantyExp: '',
+  repairHistory: '', weather: '', temp: '',
+  inspection: {},
+  overheadImage: null, mapZoom: null, mapLat: null, mapLng: null, mapOrigLat: null, mapOrigLng: null,
+  observations: [],
+  overallCond: '',
+  summary: '', scope: '',
+  scopeItems: { assessment: true, sealant: true, debris: true, repairs: true },
+  validDays: '30', gstRate: '5', priceAdj: '0',
+  includeExclusions: true, includeGuarantee: true
+};
+
+// ─────────────────────────────────────────────
+// INSPECTION ZONES DATA
+// ─────────────────────────────────────────────
+const ZONES = [
+  { id: 'membrane', label: 'Membrane & Surface', items: [
+    { id: 'fieldMembrane', name: 'Field Membrane & Surface', hint: 'Overall condition, coating/granule wear, blistering' },
+    { id: 'perimeterMembrane', name: 'Perimeter Membrane', hint: 'Edge condition, terminations' },
+    { id: 'seamsLaps', name: 'Seams & Laps', hint: 'Adhesion, lifting, fish mouths' },
+    { id: 'debris', name: 'Debris Accumulation', hint: 'Organic buildup, leaves, dirt' }
+  ]},
+  { id: 'flashings', label: 'Flashings', items: [
+    { id: 'counterFlash', name: 'Counter Flashings', hint: 'Metal terminating over the top edge of base flashing' },
+    { id: 'cornerFlash', name: 'Corner Flashings', hint: 'Inside & outside corners' },
+    { id: 'metalCoping', name: 'Metal Coping (Parapet Cap)', hint: 'Parapet cap joints, fasteners, seams' }
+  ]},
+  { id: 'penetrations', label: 'Penetrations & Equipment', items: [
+    { id: 'pipePenets', name: 'Pipe Penetrations', hint: 'Plumbing & gas pipes through the roof — flashing, sealant' },
+    { id: 'pitchPockets', name: 'Sealant Pockets', hint: 'Sealant level, condition' },
+    { id: 'equipCurbs', name: 'Equipment Curbs', hint: 'Flashings, sealant, crickets' },
+    { id: 'skylights', name: 'Skylights / Roof Hatches', hint: 'Frames, glazing, sealant' },
+    { id: 'ventFlash', name: 'Vent Flashings', hint: 'Boiler, dryer & other exhaust vents — storm collars, boots' }
+  ]},
+  { id: 'drainage', label: 'Drainage', items: [
+    { id: 'intDrains', name: 'Roof Drains', hint: 'Clamping rings, strainers, sumps' },
+    { id: 'ovfDrains', name: 'Overflow Drains', hint: 'Present and unobstructed' },
+    { id: 'scuppers', name: 'Scuppers', hint: 'Opening size, flashing, blockage' },
+    { id: 'gutters', name: 'Gutters / Downspouts', hint: 'Slope, attachments, blockage' },
+    { id: 'drainPattern', name: 'Overall Drainage Pattern', hint: 'Slope-to-drain, ponding areas' }
+  ]},
+  { id: 'structure', label: 'Structure & Envelope', items: [
+    { id: 'deckSub', name: 'Deck / Substrate', hint: 'Deflection, rot, delamination' },
+    { id: 'parapets', name: 'Parapet Walls', hint: 'Cracks, tie-backs, cap condition' },
+    { id: 'fascia', name: 'Fascia', hint: 'Paint, rot, attachment' },
+    { id: 'soffits', name: 'Soffits', hint: 'Paint, rot, attachment' },
+    { id: 'ventilation', name: 'Ventilation', hint: 'Adequate ventilation, moisture' }
+  ]}
+];
+
+const PRI_COLORS = { immediate:'#F44336', urgent:'#FF9800', maint:'#78909C' };
+const PRI_LABELS = { immediate:'Immediate', urgent:'Urgent', maint:'Maintenance' };
+const COND_COLORS = { good:'#4CAF50', fair:'#FF9800', poor:'#F44336', na:'#90A4AE' };
+const COND_LABELS = { good:'Good', fair:'Fair', poor:'Poor', na:'N/A' };
+
+const ROOF_TYPES = [
+  { id: 'TPO', label: 'TPO (Thermoplastic Polyolefin)' },
+  { id: 'EPDM', label: 'EPDM (Rubber)' },
+  { id: 'PVC', label: 'PVC' },
+  { id: 'SBS', label: 'SBS Modified Bitumen' },
+  { id: 'APP', label: 'APP Modified Bitumen' },
+  { id: 'BUR', label: 'Built-Up Roofing (BUR / Tar & Gravel)' },
+  { id: 'HotRubber', label: 'Hot Rubber (Fluid-Applied)' },
+  { id: 'SPF', label: 'Urethane / Spray Polyurethane Foam (SPF)' },
+  { id: 'LiquidMembrane', label: 'Liquid Membrane (Fluid-Applied Coating)' },
+  { id: 'Metal-SS', label: 'Metal — Standing Seam' },
+  { id: 'Metal-Flat', label: 'Metal — Flat Seam / Low Slope' },
+  { id: 'Shingles-Asphalt', label: 'Asphalt Shingles' },
+  { id: 'Cedar', label: 'Cedar Shake / Shingles' },
+  { id: 'Tile', label: 'Concrete / Clay Tile' },
+  { id: 'Slate', label: 'Slate' },
+  { id: 'Green', label: 'Green / Living Roof' },
+  { id: 'Unknown', label: 'Unknown' },
+  { id: 'Other', label: 'Other' }
+];
+function renderRoofTypeChips() {
+  const box = document.getElementById('roof-type-chips');
+  if (!box) return;
+  box.innerHTML = ROOF_TYPES.map(rt => {
+    const on = (S.roofTypes || []).includes(rt.id);
+    return `<button type="button" class="rt-chip${on ? ' on' : ''}" onclick="toggleRoofType('${rt.id}')">
+      <span class="rt-box"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>${rt.label}</span>
+    </button>`;
+  }).join('');
+}
+function toggleRoofType(id) {
+  if (!Array.isArray(S.roofTypes)) S.roofTypes = [];
+  const i = S.roofTypes.indexOf(id);
+  if (i === -1) S.roofTypes.push(id); else S.roofTypes.splice(i, 1);
+  save();
+  renderRoofTypeChips();
+}
+
+let activePinId = null;
+let obsCounter = 0;
+
+// ─────────────────────────────────────────────
+// PERSISTENCE
+// ─────────────────────────────────────────────
+function save() {
+  try { localStorage.setItem('altera_insp', JSON.stringify(S)); } catch(e){}
+}
+function saveProgress() { save(); alert('Progress saved to this browser.'); }
+function generateReportNum() {
+  // Format: AR-YYYYMMDD-## — date-based with a per-day counter stored on
+  // this device, so numbers stay unique even across multiple inspections
+  // done the same day from the same phone.
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const dateKey = `${y}${m}${d}`;
+  let counters = {};
+  try { counters = JSON.parse(localStorage.getItem('altera_report_counters') || '{}'); } catch(e){}
+  counters[dateKey] = (counters[dateKey] || 0) + 1;
+  try { localStorage.setItem('altera_report_counters', JSON.stringify(counters)); } catch(e){}
+  const num = `AR-${dateKey}-${String(counters[dateKey]).padStart(2, '0')}`;
+  S.reportNum = num;
+  const el = document.getElementById('f-reportNum');
+  if (el) el.value = num;
+  save();
+}
+function load() {
+  try {
+    const d = localStorage.getItem('altera_insp');
+    if (d) {
+      Object.assign(S, JSON.parse(d));
+      // migrate old single roofType string to the new multi-select roofTypes array
+      if (!Array.isArray(S.roofTypes)) {
+        S.roofTypes = S.roofType ? [S.roofType] : [];
+      }
+      // migrate old single-pin format (pinX/pinY) to the new multi-pin array
+      (S.observations || []).forEach(o => {
+        if (!Array.isArray(o.pins)) {
+          o.pins = (o.pinX != null && o.pinY != null) ? [{ x: o.pinX, y: o.pinY }] : [];
+        }
+        delete o.pinX; delete o.pinY;
+      });
+      obsCounter = S.observations.length ? Math.max(...S.observations.map(o=>o._n||0)) : 0;
+    }
+  } catch(e){}
+}
+function clearAll() {
+  if (!confirm('Clear all data and start over?')) return;
+  localStorage.removeItem('altera_insp');
+  location.reload();
+}
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+function goTo(n) {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.querySelectorAll('.stab').forEach(t => {
+    const tn = parseInt(t.dataset.step);
+    t.classList.toggle('active', tn === n);
+    t.classList.toggle('done', tn < n);
+  });
+  window.scrollTo(0, 0);
+  if (n === 4) { renderObs(); updateObsStats(); }
+  if (n === 5) { updatePriceSummary(); }
+}
+// ─────────────────────────────────────────────
+// FORM BINDING
+// ─────────────────────────────────────────────
+const FIELD_MAP = {
+  'f-reportDate':'reportDate','f-reportNum':'reportNum','f-inspector':'inspector',
+  'f-propName':'propName','f-address':'address','f-city':'city',
+  'f-province':'province','f-postal':'postal','f-propType':'propType',
+  'f-ownerName':'ownerName','f-ownerCo':'ownerCo','f-ownerPhone':'ownerPhone','f-ownerEmail':'ownerEmail','f-ownerAddress':'ownerAddress',
+  'f-bldgAge':'bldgAge','f-storeys':'storeys','f-access':'access',
+  'f-slopeType':'slopeType','f-roofAge':'roofAge','f-roofArea':'roofArea','f-layers':'layers',
+  'f-mfr':'mfr','f-lastService':'lastService','f-warranty':'warranty','f-warrantyExp':'warrantyExp',
+  'f-repairHistory':'repairHistory','f-weather':'weather','f-temp':'temp',
+  'f-summary':'summary','f-scope':'scope',
+  'f-validDays':'validDays','f-gstRate':'gstRate','f-priceAdj':'priceAdj'
+};
+function bindFields() {
+  Object.entries(FIELD_MAP).forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = S[key] || '';
+    el.addEventListener('input', () => { S[key] = el.value; save(); if(id==='f-gstRate'||id==='f-priceAdj') updatePriceSummary(); });
+    el.addEventListener('change', () => { S[key] = el.value; save(); if(id==='f-gstRate'||id==='f-priceAdj') updatePriceSummary(); });
+  });
+}
+
+// ─────────────────────────────────────────────
+// INSPECTION CHECKLIST
+// ─────────────────────────────────────────────
+function buildInspUI() {
+  const container = document.getElementById('insp-zones');
+  if (!container) return;
+  let html = '';
+  ZONES.forEach(zone => {
+    html += `<div class="zone-block"><div class="zone-lbl">${zone.label}</div>`;
+    zone.items.forEach(item => {
+      const cur = S.inspection[item.id] || {};
+      html += `<div class="insp-row">
+        <div class="insp-meta"><div class="insp-name">${item.name}</div><div class="insp-hint">${item.hint}</div></div>
+        <div class="insp-right">
+          <div class="cgrp">
+            ${['good','fair','poor','na'].map(v=>`<button class="cbtn${cur.condition===v?' on':''}" data-v="${v}" onclick="setCond('${item.id}','${v}',this)">${COND_LABELS[v]}</button>`).join('')}
+          </div>
+          <textarea class="insp-notes" placeholder="Notes (optional)..." onchange="setInspNotes('${item.id}',this.value)" oninput="setInspNotes('${item.id}',this.value)">${cur.notes||''}</textarea>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+function setCond(itemId, val, btn) {
+  if (!S.inspection[itemId]) S.inspection[itemId] = {};
+  S.inspection[itemId].condition = val;
+  save();
+  btn.closest('.cgrp').querySelectorAll('.cbtn').forEach(b => b.classList.toggle('on', b.dataset.v === val));
+}
+function setInspNotes(itemId, val) {
+  if (!S.inspection[itemId]) S.inspection[itemId] = {};
+  S.inspection[itemId].notes = val;
+  save();
+}
+
+// ─────────────────────────────────────────────
+// OVERHEAD MAP
+// ─────────────────────────────────────────────
+function handleMapUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  compressImage(file, 1400, 0.8).then(dataUrl => {
+    S.overheadImage = dataUrl;
+    S.mapZoom = null; S.mapLat = null; S.mapLng = null; S.mapOrigLat = null; S.mapOrigLng = null; // manually uploaded photo, not a Google satellite pull — hide zoom controls
+    save();
+    showMap();
+  }).catch(err => {
+    console.error(err);
+    alert('Could not process that image: ' + err.message);
+  });
+}
+function showMap() {
+  if (!S.overheadImage) return;
+  document.getElementById('map-upload-box').style.display = 'none';
+  const wrapper = document.getElementById('map-wrapper');
+  wrapper.style.display = 'block';
+  document.getElementById('map-img').src = S.overheadImage;
+  const zc = document.getElementById('map-zoom-controls');
+  if (zc) zc.style.display = S.mapZoom ? 'flex' : 'none';
+  renderPins();
+}
+function onMapClick(e) {
+  if (activePinId === null) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+  const obs = S.observations.find(o => o.id === activePinId);
+  if (obs) {
+    if (!Array.isArray(obs.pins)) obs.pins = [];
+    obs.pins.push({ x, y });
+    save();
+  }
+  // stay in drop mode so multiple pins can be placed for the same observation;
+  // user clicks "Done" or "Cancel" in the banner to exit
+  renderPins();
+  renderObs();
+}
+function startDrop(obsId) {
+  if (!S.overheadImage) { alert('Upload an overhead image first.'); return; }
+  activePinId = obsId;
+  const obs = S.observations.find(o => o.id === obsId);
+  const n = S.observations.indexOf(obs) + 1;
+  document.getElementById('drop-text').textContent = `Click on the map to add a pin for Observation #${n}. Add as many as needed, then click Done.`;
+  document.getElementById('drop-banner').classList.add('on');
+  document.getElementById('map-container').classList.remove('idle');
+  // scroll to map
+  document.getElementById('map-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function finishDrop() {
+  activePinId = null;
+  document.getElementById('drop-banner').classList.remove('on');
+  document.getElementById('map-container').classList.add('idle');
+}
+function cancelDrop() {
+  activePinId = null;
+  document.getElementById('drop-banner').classList.remove('on');
+  document.getElementById('map-container').classList.add('idle');
+}
+function removePin(obsId, pinIndex, evt) {
+  if (evt) evt.stopPropagation();
+  const obs = S.observations.find(o => o.id === obsId);
+  if (!obs || !Array.isArray(obs.pins)) return;
+  obs.pins.splice(pinIndex, 1);
+  save();
+  renderPins();
+  renderObs();
+}
+function clearPins(obsId) {
+  const obs = S.observations.find(o => o.id === obsId);
+  if (!obs) return;
+  obs.pins = [];
+  save();
+  renderPins();
+  renderObs();
+}
+function renderPins() {
+  const container = document.getElementById('map-container');
+  container.querySelectorAll('.map-pin').forEach(p => p.remove());
+  S.observations.forEach((obs, i) => {
+    const pins = Array.isArray(obs.pins) ? obs.pins : [];
+    pins.forEach((p, pi) => {
+      const pin = document.createElement('div');
+      pin.className = 'map-pin';
+      pin.style.left = (p.x * 100) + '%';
+      pin.style.top = (p.y * 100) + '%';
+      const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
+      pin.innerHTML = `<div class="pin-bubble" style="background:${color}"><span>${i+1}</span></div>`;
+      // click a placed pin (when not actively dropping) to remove it
+      pin.addEventListener('click', (evt) => {
+        if (activePinId !== null) return; // avoid interfering with placement clicks
+        evt.stopPropagation();
+        if (confirm(`Remove this pin for Observation #${i+1}?`)) removePin(obs.id, pi);
+      });
+      container.appendChild(pin);
+    });
+  });
+}
+
+// ─────────────────────────────────────────────
+// OBSERVATIONS
+// ─────────────────────────────────────────────
+function addObs() {
+  obsCounter++;
+  S.observations.push({ id: 'obs_'+Date.now(), _n: obsCounter, title: '', description: '', corrective: '', priority: '', price: '', photos: [], pins: [] });
+  save();
+  renderObs();
+  updateObsStats();
+  renderPins();
+  // scroll to new card
+  setTimeout(() => {
+    const cards = document.querySelectorAll('.obs-card');
+    if (cards.length) cards[cards.length-1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+function removeObs(id) {
+  if (!confirm('Remove this observation?')) return;
+  S.observations = S.observations.filter(o => o.id !== id);
+  save();
+  renderObs();
+  updateObsStats();
+  renderPins();
+}
+function updateObsField(id, field, val) {
+  const obs = S.observations.find(o => o.id === id);
+  if (!obs) return;
+  obs[field] = val;
+  save();
+  if (field === 'title') {
+    const preview = document.querySelector(`[data-obs-title="${id}"]`);
+    if (preview) preview.textContent = val || 'Untitled Observation';
+  }
+  if (field === 'priority') updateObsStats();
+}
+function setPri(obsId, val, btn) {
+  updateObsField(obsId, 'priority', val);
+  btn.closest('.pgrp').querySelectorAll('.pbtn').forEach(b => b.classList.toggle('on', b.dataset.p === val));
+  // update badge
+  const badge = document.querySelector(`[data-obs-badge="${obsId}"]`);
+  if (badge) {
+    badge.textContent = PRI_LABELS[val] || '';
+    badge.className = 'obs-pri-badge b-' + val;
+  }
+  // update dot
+  const dot = document.querySelector(`[data-obs-dot="${obsId}"]`);
+  if (dot) dot.style.background = PRI_COLORS[val] || '#5AAA72';
+  renderPins();
+}
+function renderObs() {
+  const list = document.getElementById('obs-list');
+  if (!list) return;
+  if (!S.observations.length) {
+    list.innerHTML = '<p style="color:var(--t3);font-size:13px;text-align:center;padding:20px 0">No observations yet. Click \'Add Observation\' to start.</p>';
+    return;
+  }
+  list.innerHTML = S.observations.map((obs, i) => {
+    const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
+    const priLabel = obs.priority ? PRI_LABELS[obs.priority] : '';
+    const pinCount = Array.isArray(obs.pins) ? obs.pins.length : 0;
+    const pinStatus = pinCount > 0 ? `📍 ${pinCount} Pin${pinCount>1?'s':''} Placed` : '📍 Add Pin(s)';
+    const pinClass = pinCount > 0 ? 'pin-btn pinned' : 'pin-btn';
+    const photos = obs.photos.map((p, pi) => `
+      <div class="pt-wrap">
+        <img class="pt-img" src="${p}" alt="Photo ${pi+1}">
+        <button class="pt-rm" onclick="removePhoto('${obs.id}',${pi})">×</button>
+      </div>`).join('');
+    return `<div class="obs-card" id="card-${obs.id}">
+      <div class="obs-card-head">
+        <div class="obs-num-dot" data-obs-dot="${obs.id}" style="background:${color}">${i+1}</div>
+        <div class="obs-preview-title" data-obs-title="${obs.id}">${obs.title || 'Untitled Observation'}</div>
+        ${priLabel ? `<div class="obs-pri-badge b-${obs.priority}" data-obs-badge="${obs.id}">${priLabel}</div>` : `<div class="obs-pri-badge" data-obs-badge="${obs.id}"></div>`}
+      </div>
+      <div class="obs-body">
+        <div class="obs-top-row">
+          <button class="${pinClass}" onclick="startDrop('${obs.id}')">${pinStatus}</button>
+          ${pinCount > 0 ? `<button class="pin-btn" onclick="clearPins('${obs.id}')" style="color:#F44336;border-color:rgba(244,67,54,.4)">Clear Pins</button>` : ''}
+          <button class="obs-del" onclick="removeObs('${obs.id}')">Remove</button>
+        </div>
+        <div class="frow c1" style="margin-bottom:12px">
+          <div class="fg"><label>Title / Location</label><input type="text" value="${esc(obs.title)}" placeholder="e.g. NW Parapet Corner — Open Lap Seam" onchange="updateObsField('${obs.id}','title',this.value)" oninput="updateObsField('${obs.id}','title',this.value)"></div>
+        </div>
+        <div class="frow c1" style="margin-bottom:12px">
+          <div class="fg"><label>Priority</label>
+            <div class="pgrp">
+              ${['immediate','urgent','maint'].map(p=>`<button class="pbtn${obs.priority===p?' on':''}" data-p="${p}" onclick="setPri('${obs.id}','${p}',this)">${PRI_LABELS[p]}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="frow c1" style="margin-bottom:12px">
+          <div class="fg"><label>Description / Observation</label><textarea placeholder="Describe what was observed..." onchange="updateObsField('${obs.id}','description',this.value)" oninput="updateObsField('${obs.id}','description',this.value)">${esc(obs.description)}</textarea></div>
+        </div>
+        <div class="frow c2" style="margin-bottom:12px">
+          <div class="fg"><label>Corrective Action</label><textarea placeholder="Recommended repair or action..." onchange="updateObsField('${obs.id}','corrective',this.value)" oninput="updateObsField('${obs.id}','corrective',this.value)">${esc(obs.corrective)}</textarea></div>
+          <div class="fg"><label>Estimated Price ($)</label><input type="number" value="${obs.price||''}" placeholder="0.00" min="0" step="50" onchange="updateObsField('${obs.id}','price',this.value);updatePriceSummary()" oninput="updateObsField('${obs.id}','price',this.value);updatePriceSummary()"></div>
+        </div>
+        <div class="fg">
+          <label>Photos</label>
+          <div class="photo-drop" onclick="document.getElementById('photo-inp-${obs.id}').click()">
+            <input type="file" id="photo-inp-${obs.id}" accept="image/*" multiple onchange="handlePhotos('${obs.id}',this)">
+            📷 Tap to add photos
+          </div>
+          ${obs.photos.length ? `<div class="photo-grid">${photos}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+// ─────────────────────────────────────────────
+// PHOTO COMPRESSION — shrinks phone-camera photos (often several MB, huge
+// pixel dimensions) down to a report-appropriate size before they're
+// stored. This is invisible to the technician (still looks sharp in the
+// report) but makes a massive difference to upload speed on job-site
+// cellular connections AND avoids overloading the report-generation
+// function with megabytes of raw image data per photo.
+// ─────────────────────────────────────────────
+function compressImage(file, maxDim = 1600, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e => {
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Could not read that image.'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read that file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function handlePhotos(obsId, input) {
+  const obs = S.observations.find(o => o.id === obsId);
+  if (!obs) return;
+  Array.from(input.files).forEach(file => {
+    compressImage(file).then(dataUrl => {
+      obs.photos.push(dataUrl);
+      save();
+      renderObs();
+    }).catch(err => {
+      console.error(err);
+      alert('Could not process that photo: ' + err.message);
+    });
+  });
+}
+function removePhoto(obsId, idx) {
+  const obs = S.observations.find(o => o.id === obsId);
+  if (!obs) return;
+  obs.photos.splice(idx, 1);
+  save();
+  renderObs();
+}
+function updateObsStats() {
+  const box = document.getElementById('obs-stats');
+  if (!box) return;
+  const total = S.observations.length;
+  const imm = S.observations.filter(o=>o.priority==='immediate').length;
+  const urg = S.observations.filter(o=>o.priority==='urgent').length;
+  const mnt = S.observations.filter(o=>o.priority==='maint').length;
+  box.innerHTML = `
+    <div class="ostat"><div class="ostat-n">${total}</div><div class="ostat-l">Total</div></div>
+    <div class="ostat" style="border-color:rgba(244,67,54,.3)"><div class="ostat-n" style="color:#F44336">${imm}</div><div class="ostat-l">Immediate</div></div>
+    <div class="ostat" style="border-color:rgba(255,152,0,.3)"><div class="ostat-n" style="color:#FF9800">${urg}</div><div class="ostat-l">Urgent</div></div>
+    <div class="ostat" style="border-color:rgba(120,144,156,.3)"><div class="ostat-n" style="color:#78909C">${mnt}</div><div class="ostat-l">Maintenance</div></div>`;
+}
+
+// ─────────────────────────────────────────────
+// OVERALL CONDITION
+// ─────────────────────────────────────────────
+function setOverall(btn) {
+  S.overallCond = btn.dataset.c;
+  save();
+  document.querySelectorAll('.oc-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ─────────────────────────────────────────────
+// PRICING
+// ─────────────────────────────────────────────
+function calcTotal() {
+  const base = S.observations.reduce((sum, o) => sum + (parseFloat(o.price) || 0), 0);
+  const adj = parseFloat(S.priceAdj) || 0;
+  return base + adj;
+}
+function updatePriceSummary() {
+  const box = document.getElementById('price-summary-box');
+  if (!box) return;
+  const total = calcTotal();
+  const gst = total * (parseFloat(S.gstRate) / 100);
+  const grand = total + gst;
+  const fmt = n => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  box.innerHTML = `
+    <div class="price-box-row"><span>Subtotal (${S.observations.length} items)</span><span>${fmt(total)}</span></div>
+    <div class="price-box-row"><span>GST (${S.gstRate}%)</span><span>${fmt(gst)}</span></div>
+    <div class="price-box-row"><span>Total</span><span class="price-box-total">${fmt(grand)}</span></div>`;
+}
+
+// ─────────────────────────────────────────────
+// REPORT GENERATION
+// ─────────────────────────────────────────────
+function syncSummaryFields() {
+  S.summary = document.getElementById('f-summary')?.value || S.summary;
+  S.scope = document.getElementById('f-scope')?.value || S.scope;
+  S.validDays = document.getElementById('f-validDays')?.value || S.validDays;
+  S.gstRate = document.getElementById('f-gstRate')?.value || S.gstRate;
+  S.priceAdj = document.getElementById('f-priceAdj')?.value || S.priceAdj;
+  save();
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+function fmt$(n) {
+  return '$' + parseFloat(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function condBadge(c) {
+  if (!c) return '<span style="color:#aaa;font-size:11px">—</span>';
+  const colors = { good:'#4CAF50', fair:'#FF9800', poor:'#F44336', na:'#90A4AE' };
+  const labels = { good:'Good', fair:'Fair', poor:'Poor', na:'N/A' };
+  return `<span style="display:inline-flex;align-items:center;font-size:11px;font-weight:700;color:${colors[c]}"><span style="width:7px;height:7px;border-radius:50%;background:${colors[c]};display:inline-block;margin-right:5px"></span>${labels[c]}</span>`;
+}
+
+function buildReport() {
+  const total = calcTotal();
+  const gst = total * (parseFloat(S.gstRate)/100);
+  const grand = total + gst;
+  const propAddr = [S.address, S.city, S.province, S.postal].filter(Boolean).join(', ');
+
+  // Inspection table rows
+  let inspRows = '';
+  ZONES.forEach(zone => {
+    const hasData = zone.items.some(i => S.inspection[i.id]?.condition);
+    if (!hasData) return;
+    inspRows += `<tr><td colspan="3" style="background:#f9f9f9;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#666;padding:6px 10px">${zone.label}</td></tr>`;
+    zone.items.forEach(item => {
+      const d = S.inspection[item.id];
+      if (!d || !d.condition) return;
+      inspRows += `<tr><td>${item.name}</td><td>${condBadge(d.condition)}</td><td style="font-size:12px;color:#666">${esc(d.notes)||'—'}</td></tr>`;
+    });
+  });
+
+  // Observation items
+  let obsHTML = '';
+  if (S.observations.length) {
+    S.observations.forEach((obs, i) => {
+      const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
+      const priLabel = obs.priority ? PRI_LABELS[obs.priority] : '—';
+      const priBg = { immediate:'#FFEBEE', urgent:'#FFF3E0', season:'#FFFDE7', monitor:'#E8F5E9', maint:'#ECEFF1' };
+      const priTxt = { immediate:'#C62828', urgent:'#E65100', season:'#F57F17', monitor:'#2E7D32', maint:'#546E7A' };
+      const photos = obs.photos.map(p => `<img src="${p}" style="width:80px;height:80px;object-fit:cover;border-radius:5px;border:1px solid #ddd">`).join('');
+      obsHTML += `<div class="rpt-obs">
+        <div class="rpt-obs-hdr">
+          <div class="rpt-obs-num" style="background:${color}">${i+1}</div>
+          <div class="rpt-obs-title">${esc(obs.title)||'Untitled'}</div>
+          ${obs.priority?`<span style="font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:${priBg[obs.priority]||'#f0f0f0'};color:${priTxt[obs.priority]||'#333'}">${priLabel}</span>`:''}
+          ${obs.price?`<span style="margin-left:auto;font-size:13px;font-weight:700;color:#2D5A3D">${fmt$(obs.price)}</span>`:''}
+        </div>
+        <div class="rpt-obs-grid">
+          <div class="rof"><div class="rof-lbl">Observation</div><div class="rof-val">${esc(obs.description)||'—'}</div></div>
+          <div class="rof"><div class="rof-lbl">Corrective Action</div><div class="rof-val">${esc(obs.corrective)||'—'}</div></div>
+        </div>
+        ${photos?`<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${photos}</div>`:''}
+      </div>`;
+    });
+  } else {
+    obsHTML = '<p style="color:#888;font-size:13px">No observations recorded.</p>';
+  }
+
+  // Map with pins
+  let mapHTML = '';
+  if (S.overheadImage) {
+    const pins = S.observations.map((obs, i) => {
+      const obsPins = Array.isArray(obs.pins) ? obs.pins : [];
+      const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
+      return obsPins.map(p => `<div style="position:absolute;left:${p.x*100}%;top:${p.y*100}%;transform:translate(-50%,-100%);z-index:10">
+        <div style="width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)">
+          <span style="transform:rotate(45deg)">${i+1}</span>
+        </div>
+      </div>`).join('');
+    }).join('');
+    mapHTML = `<div style="position:relative;display:inline-block;max-width:100%">
+      <img src="${S.overheadImage}" style="max-width:100%;display:block;border-radius:6px;border:1px solid #e0e0e0">
+      ${pins}
+    </div>`;
+  }
+
+  // Overall condition
+  const ocLabels = { excellent:'Excellent', good:'Good', fair:'Fair', poor:'Poor', critical:'Critical' };
+  const ocClass = { excellent:'rc-excellent', good:'rc-good', fair:'rc-fair', poor:'rc-poor', critical:'rc-critical' };
+
+  document.getElementById('rpt-body').innerHTML = `
+  <div class="rpt-hdr">
+    <div>
+      <div class="rpt-logo">ALTERA<small>ROOF SERVICES LTD.</small>
+      </div>
+    </div>
+    <div class="rpt-meta-right">
+      <div style="font-size:16px;font-family:'DM Serif Display',serif;color:#5AAA72;margin-bottom:4px">ROOF INSPECTION REPORT</div>
+      <div>Report #: ${esc(S.reportNum)||'—'}</div>
+      <div>Date: ${fmtDate(S.reportDate)}</div>
+      <div>Inspector: ${esc(S.inspector)}</div>
+    </div>
+  </div>
+
+  <div class="rpt-sec">
+    <div class="rpt-h2">Property / Job Site</div>
+    <div class="rpt-info-grid">
+      <div class="rpt-info-item"><strong>Property:</strong> ${esc(S.propName)||'—'}</div>
+      <div class="rpt-info-item"><strong>Type:</strong> ${esc(S.propType)||'—'}</div>
+      <div class="rpt-info-item"><strong>Job Site Address:</strong> ${esc(propAddr)||'—'}</div>
+      <div class="rpt-info-item"><strong>Building Age:</strong> ${esc(S.bldgAge)||'—'}</div>
+      <div class="rpt-info-item"><strong>Storeys:</strong> ${esc(S.storeys)||'—'}</div>
+    </div>
+    ${S.overallCond ? `<div style="margin-top:14px"><span style="font-size:12px;font-weight:600;color:#555;margin-right:8px">Overall Condition:</span><span class="rcb ${ocClass[S.overallCond]||''}">${ocLabels[S.overallCond]||''}</span></div>` : ''}
+  </div>
+
+  <div class="rpt-sec">
+    <div class="rpt-h2">Owner / Client Contact</div>
+    <div class="rpt-info-grid">
+      <div class="rpt-info-item"><strong>Name:</strong> ${esc(S.ownerName)||'—'}</div>
+      <div class="rpt-info-item"><strong>Company:</strong> ${esc(S.ownerCo)||'—'}</div>
+      <div class="rpt-info-item"><strong>Phone:</strong> ${esc(S.ownerPhone)||'—'}</div>
+      <div class="rpt-info-item"><strong>Email:</strong> ${esc(S.ownerEmail)||'—'}</div>
+      ${S.ownerAddress ? `<div class="rpt-info-item"><strong>Mailing Address:</strong> ${esc(S.ownerAddress)}</div>` : ''}
+    </div>
+  </div>
+
+  <div class="rpt-sec">
+    <div class="rpt-h2">Roof System</div>
+    <div class="rpt-info-grid">
+      <div class="rpt-info-item"><strong>System Type:</strong> ${esc((S.roofTypes||[]).map(id => (ROOF_TYPES.find(r=>r.id===id)||{}).label || id).join(', ')) || '—'}</div>
+      <div class="rpt-info-item"><strong>Slope:</strong> ${esc(S.slopeType)||'—'}</div>
+      <div class="rpt-info-item"><strong>Approx. Age:</strong> ${S.roofAge?S.roofAge+' years':'—'}</div>
+      <div class="rpt-info-item"><strong>Area:</strong> ${esc(S.roofArea)||'—'}</div>
+      <div class="rpt-info-item"><strong>Manufacturer:</strong> ${esc(S.mfr)||'—'}</div>
+      <div class="rpt-info-item"><strong>Warranty:</strong> ${esc(S.warranty)||'—'}${S.warrantyExp?' ('+esc(S.warrantyExp)+')':''}</div>
+      <div class="rpt-info-item"><strong>Last Serviced:</strong> ${esc(S.lastService)||'—'}</div>
+      <div class="rpt-info-item"><strong>Weather:</strong> ${esc(S.weather)||'—'}${S.temp?' / '+esc(S.temp)+'°C':''}</div>
+    </div>
+    ${S.repairHistory?`<div style="margin-top:12px;font-size:13px;color:#555"><strong>Repair History:</strong> ${esc(S.repairHistory)}</div>`:''}
+  </div>
+
+  ${inspRows ? `<div class="rpt-sec">
+    <div class="rpt-h2">Inspection Findings</div>
+    <table class="insp-tbl">
+      <thead><tr><th>Component</th><th>Condition</th><th>Notes</th></tr></thead>
+      <tbody>${inspRows}</tbody>
+    </table>
+  </div>` : ''}
+
+  ${(S.overheadImage || S.observations.length) ? `<div class="rpt-sec">
+    <div class="rpt-h2">Observations &amp; Deficiencies</div>
+    ${mapHTML ? `<div style="margin-bottom:20px">${mapHTML}</div>` : ''}
+    ${obsHTML}
+  </div>` : ''}
+
+  ${S.summary||S.scope ? `<div class="rpt-sec">
+    <div class="rpt-h2">Summary &amp; Recommendations</div>
+    ${S.summary?`<div style="margin-bottom:14px"><div class="rof-lbl">Executive Summary</div><div class="boiler">${esc(S.summary)}</div></div>`:''}
+    ${S.scope?`<div><div class="rof-lbl">Recommended Scope</div><div class="boiler">${esc(S.scope)}</div></div>`:''}
+  </div>` : ''}
+
+  ${(() => {
+    // Repair pricing lives HERE, in the Inspection Report — not in the
+    // Maintenance Proposal. These are corrective items tied specifically
+    // to what was found during THIS inspection (existing damage, deferred
+    // upkeep from before Altera was involved, etc.) — a one-time repair
+    // cost, distinct from the separate recurring maintenance program.
+    const priced = S.observations.filter(o => o.corrective || o.price);
+    if (!priced.length) return '';
+    const total = calcTotal();
+    const gstRate = parseFloat(S.gstRate) || 5;
+    const gst = total * (gstRate / 100);
+    const grand = total + gst;
+    const rows = priced.map((o, i) => {
+      const idx = S.observations.indexOf(o) + 1;
+      const priLabel = o.priority ? PRI_LABELS[o.priority] : '—';
+      return `<tr><td>${idx}</td><td>${esc(o.corrective || o.title || 'Repair item')}</td><td>${priLabel}</td><td>${o.price ? fmt$(o.price) : '—'}</td></tr>`;
+    }).join('');
+    return `<div class="rpt-sec">
+      <div class="rpt-h2">Recommended Repairs &amp; Pricing</div>
+      <p style="font-size:12px;color:#888;margin-bottom:12px;font-style:italic">One-time corrective work for the items identified above — separate from any ongoing maintenance program.</p>
+      <table class="price-tbl">
+        <thead><tr><th>#</th><th>Item / Corrective Action</th><th>Priority</th><th>Price</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <table class="price-tbl" style="margin-top:12px;max-width:360px;margin-left:auto">
+        <tbody>
+          <tr><td>Subtotal</td><td>${fmt$(total)}</td></tr>
+          <tr><td>GST (${gstRate}%)</td><td>${fmt$(gst)}</td></tr>
+          <tr class="tot"><td><strong>Total + GST</strong></td><td><strong>${fmt$(grand)}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  })()}
+
+  <div class="rpt-sec" style="background:#f9fafb">
+    <p style="font-size:11px;color:#888;font-style:italic">This report is for maintenance documentation purposes only and does not constitute an engineering or structural assessment. Altera Roof Services Ltd. — ${fmtDate(S.reportDate)}</p>
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// STANDALONE OFFICE REPORT — a clean, self-contained HTML file for the
+// Inspections folder. This is the ONLY export path now — no live app
+// state, no editing UI, just the polished report content, directly
+// editable by clicking into the text in any browser, with a Print button
+// that saves cleanly to PDF using the same page-break rules already tuned
+// for print. Includes a self-contained Proposal Builder for office use
+// (see below) so the sales-facing Maintenance Proposal gets assembled
+// after the fact, not by the technician in the field.
+// ─────────────────────────────────────────────
+function buildOfficeReportHTML() {
+  syncSummaryFields();
+  buildReport();
+  const reportContent = document.getElementById('rpt-body').innerHTML;
+  const propName = esc(S.propName || S.address || 'Inspection');
+  const title = `Altera Inspection Report — ${propName}`;
+  const propAddr = [S.address, S.city, S.province, S.postal].filter(Boolean).join(', ');
+
+  // Only what the office-side Proposal Builder actually needs — not the
+  // whole app state, not the technician's checklist/photos, and (by
+  // design) NOT the repair observations — those are priced separately in
+  // the Inspection Report above, never in the maintenance program.
+  const proposalData = {
+    reportNum: S.reportNum, reportDate: S.reportDate, inspector: S.inspector,
+    ownerName: S.ownerName, ownerCo: S.ownerCo, ownerEmail: S.ownerEmail, ownerPhone: S.ownerPhone,
+    propName: S.propName, propAddr: propAddr,
+    zoneLabels: ZONES.map(z => z.label),
+  };
+  const dataJSON = JSON.stringify(proposalData).replace(/</g, '\\u003c');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#eee;font-family:'DM Sans',sans-serif;color:#1a1a1a}
+  .toolbar{position:sticky;top:0;z-index:50;background:#0F1A14;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .toolbar span{color:#9BB8A3;font-size:12px}
+  .toolbar button{background:#5AAA72;color:#0F1A14;border:none;border-radius:6px;padding:9px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .toolbar button:hover{background:#6fc086}
+  .page-wrap{max-width:880px;margin:24px auto;padding:0 16px 60px}
+  .rpt{background:#fff;color:#1a1a1a;border-radius:10px;overflow:hidden;font-family:'DM Sans',sans-serif;margin-bottom:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .rpt[contenteditable="true"]:focus{outline:2px solid #5AAA72;outline-offset:-2px}
+  .rpt-hdr{background:#0F1A14;padding:26px 32px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+  .rpt-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#5AAA72;line-height:1}
+  .rpt-logo small{font-family:'DM Sans',sans-serif;font-size:10px;color:#9BB8A3;font-weight:400;display:block;margin-top:3px;letter-spacing:.8px}
+  .rpt-meta-right{text-align:right;font-size:12px;color:#9BB8A3}
+  .rpt-sec{padding:22px 32px;border-bottom:1px solid #eee}
+  .rpt-sec:last-child{border-bottom:none}
+  .rpt-h1{font-family:'DM Serif Display',serif;font-size:18px;color:#0F1A14;margin-bottom:3px}
+  .rpt-h2{font-family:'DM Serif Display',serif;font-size:15px;color:#2D5A3D;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #E8F2EC}
+  .rpt-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 20px}
+  .rpt-info-item{font-size:13px;color:#555}
+  .rpt-info-item strong{color:#1a1a1a;font-weight:600}
+  .rcb{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .rc-excellent{background:#E8F5E9;color:#2E7D32}
+  .rc-good{background:#F1F8E9;color:#558B2F}
+  .rc-fair{background:#FFF8E1;color:#F9A825}
+  .rc-poor{background:#FFF3E0;color:#E65100}
+  .rc-critical{background:#FFEBEE;color:#C62828}
+  .insp-tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .insp-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:7px 10px;text-align:left;border-bottom:1px solid #e0e0e0}
+  .insp-tbl td{padding:7px 10px;border-bottom:1px solid #f0f0f0;color:#333;vertical-align:top}
+  .insp-tbl tr:last-child td{border-bottom:none}
+  .rpt-map-wrap{position:relative;display:inline-block;max-width:100%}
+  .rpt-map-wrap img{max-width:100%;display:block;border-radius:6px;border:1px solid #e0e0e0}
+  .rpt-pin{position:absolute;transform:translate(-50%,-100%)}
+  .rpt-pin-b{width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .rpt-pin-b span{transform:rotate(45deg)}
+  .rpt-obs{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #f0f0f0}
+  .rpt-obs:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .rpt-obs-hdr{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .rpt-obs-num{width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0}
+  .rpt-obs-title{font-weight:600;font-size:14px;color:#1a1a1a;flex:1}
+  .rpt-pb{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+  .rpt-obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+  .rof{font-size:13px}
+  .rof-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:3px}
+  .rof-val{color:#333;line-height:1.55}
+  .rpt-photos{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .rpt-photos img{width:76px;height:76px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
+  .boiler{font-size:13px;color:#444;line-height:1.65}
+  .price-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .price-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:8px 12px;text-align:left;border-bottom:1px solid #e0e0e0}
+  .price-tbl th:last-child,.price-tbl td:last-child{text-align:right}
+  .price-tbl td{padding:8px 12px;border-bottom:1px solid #f0f0f0;color:#333;vertical-align:top}
+  .price-tbl .tot td{font-weight:700;background:#f9f9f9;border-top:2px solid #ddd}
+  .sig-block{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+  .sig-line{border-top:1px solid #ccc;padding-top:6px;font-size:11px;color:#888;margin-top:44px}
+  .excl-list{list-style:none;font-size:12px;color:#555;line-height:1.7;padding:0;margin:0}
+  .excl-list li{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid #f5f5f5}
+  .excl-list li::before{content:'—';color:#bbb;flex-shrink:0}
+  .excl-list li:last-child{border-bottom:none}
+  .excl-list strong{color:#333}
+  .builder{background:#F7FAF8;border:1px dashed #B7D2C0;border-radius:10px;padding:22px 26px;margin-bottom:24px}
+  .builder-hdr{font-family:'DM Serif Display',serif;font-size:16px;color:#2D5A3D;margin-bottom:4px}
+  .builder-sub{font-size:12px;color:#6b8a75;margin-bottom:16px}
+  .scope-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .scope-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fff;border:1px solid #E0E8E3;border-radius:7px;font-size:13px;cursor:pointer}
+  .scope-item input{width:15px;height:15px;accent-color:#2D5A3D;flex-shrink:0}
+  .builder-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+  .builder-fg label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#6b8a75;margin-bottom:5px}
+  .builder-fg input{width:100%;padding:8px 10px;border:1px solid #E0E8E3;border-radius:6px;font-size:13px;font-family:'DM Sans',sans-serif}
+  .builder button{background:#2D5A3D;color:#fff;border:none;border-radius:7px;padding:11px 22px;font-weight:700;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .builder button:hover{background:#356b48}
+  @media print{
+    @page{size:letter;margin:0.5in}
+    body{background:#fff}
+    .toolbar,.builder,.no-print{display:none!important}
+    .page-wrap{max-width:none;margin:0;padding:0}
+    .rpt{border-radius:0;box-shadow:none;margin-bottom:0}
+    .rpt-sec{break-inside:auto;padding:16px 6px}
+    .rpt-hdr{break-inside:avoid;page-break-inside:avoid;border-radius:6px}
+    .rpt-h1,.rpt-h2{break-after:avoid;page-break-after:avoid}
+    .rpt-obs,.rpt-info-grid,.rpt-map-wrap,.sig-block,.rpt-photos{break-inside:avoid;page-break-inside:avoid}
+    .insp-tbl tr,.price-tbl tr{break-inside:avoid;page-break-inside:avoid}
+    .insp-tbl thead,.price-tbl thead{display:table-header-group}
+    .rpt-map-wrap img{max-height:7.5in}
+    #prop-output{break-before:page;page-break-before:always}
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Click any text below to edit it directly. When you're done, use Print to save a client-ready PDF.</span>
+    <button onclick="window.print()">🖨 Print / Save as PDF</button>
+  </div>
+  <div class="page-wrap">
+    <div class="rpt" contenteditable="true" spellcheck="false">${reportContent}</div>
+
+    <div class="builder no-print" id="proposal-builder">
+      <div class="builder-hdr">Maintenance Proposal Builder</div>
+      <div class="builder-sub">Office use only — this builds a <strong>separate, recurring maintenance program</strong> offer, not a quote for the repairs above (those are already priced in the Inspection Report). Set both pricing options so the client can choose, then generate. This panel won't print or show in the PDF.</div>
+      <div class="builder-row" style="grid-template-columns:1fr 1fr">
+        <div class="builder-fg"><label>Annual Price ($ per visit, 1x/year)</label><input type="number" id="pb-annualPrice" value="" placeholder="e.g. 450" step="25" min="0"></div>
+        <div class="builder-fg"><label>Semi-Annual Price ($ per visit, 2x/year)</label><input type="number" id="pb-semiPrice" value="" placeholder="e.g. 375" step="25" min="0"></div>
+      </div>
+      <div class="scope-list">
+        <label class="scope-item"><input type="checkbox" id="pb-assessment" checked><span><strong>Roof Condition Assessment</strong> — Visual inspection by roofing foreman</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-sealant" checked><span><strong>Sealant Maintenance</strong> — Pipe penetrations, storm collars, flashings, parapet joints</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-debris" checked><span><strong>Organic Debris Removal</strong> — Clear drain sumps and drainage pathways</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-repairs" checked><span><strong>Minor Preventative Repairs</strong> — Small issues caught during the visit, prioritized by threat level</span></label>
+      </div>
+      <div class="builder-row">
+        <div class="builder-fg"><label>Proposal Valid (days)</label><input type="number" id="pb-validDays" value="30" min="1" max="365"></div>
+        <div class="builder-fg"><label>GST Rate (%)</label><input type="number" id="pb-gstRate" value="5" min="0" max="20" step="0.5"></div>
+      </div>
+      <div class="builder-row" style="grid-template-columns:1fr 2fr">
+        <div class="builder-fg"><label>Workmanship Guarantee (years)</label><input type="number" id="pb-guarYears" value="1" min="1" max="10" step="1"></div>
+        <div class="builder-fg" style="align-self:end">
+          <label class="scope-item" style="margin:0"><input type="checkbox" id="pb-installation"><span>Includes installation/modification work (e.g. sleeper curbs) — guaranteed for the full maintenance contract term instead</span></label>
+        </div>
+      </div>
+      <div class="scope-list">
+        <label class="scope-item"><input type="checkbox" id="pb-excl" checked><span>Include Exclusions &amp; Conditions</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-guar" checked><span>Include 1-Year Workmanship Guarantee</span></label>
+      </div>
+      <button onclick="generateProposal()">Generate Report &amp; Proposal →</button>
+    </div>
+
+    <div class="rpt" id="prop-output" contenteditable="true" spellcheck="false" style="display:none"></div>
+  </div>
+
+<script id="__proposal_data" type="application/json">${dataJSON}<\/script>
+<script>
+(function(){
+  const DATA = JSON.parse(document.getElementById('__proposal_data').textContent);
+  const PRI_LABELS = { immediate:'Immediate', urgent:'Urgent', maint:'Maintenance' };
+
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmt(n){ return '$' + parseFloat(n||0).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g,','); }
+  function fmtDate(d){
+    if (!d) return '';
+    const dt = new Date(d + 'T12:00:00');
+    return dt.toLocaleDateString('en-CA', { year:'numeric', month:'long', day:'numeric' });
+  }
+
+  window.generateProposal = function() {
+    const scopeChecked = {
+      assessment: document.getElementById('pb-assessment').checked,
+      sealant: document.getElementById('pb-sealant').checked,
+      debris: document.getElementById('pb-debris').checked,
+      repairs: document.getElementById('pb-repairs').checked,
+    };
+    const annualPrice = parseFloat(document.getElementById('pb-annualPrice').value || 0);
+    const semiPrice = parseFloat(document.getElementById('pb-semiPrice').value || 0);
+    const validDays = document.getElementById('pb-validDays').value || 30;
+    const gstRate = parseFloat(document.getElementById('pb-gstRate').value || 5);
+    const guarYears = parseInt(document.getElementById('pb-guarYears').value || 1);
+    const includesInstall = document.getElementById('pb-installation').checked;
+    const includeExcl = document.getElementById('pb-excl').checked;
+    const includeGuar = document.getElementById('pb-guar').checked;
+
+    const scopeItems = [];
+    if (scopeChecked.assessment) scopeItems.push({ title:'Roof Condition Assessment', body:'A roofing foreman will perform a visual condition assessment of accessible roof areas in accordance with our inspection checklist to identify visible deficiencies or developing concerns.' });
+    if (scopeChecked.sealant) scopeItems.push({ title:'Sealant Maintenance', body:'Minor sealant maintenance will be completed where required to maintain watertight seals at common leak points including pipe penetrations, storm collars, gum lip flashings, and parapet metal joints.' });
+    if (scopeChecked.debris) scopeItems.push({ title:'Organic Debris Removal', body:'Technicians will collect, bag, and remove loose organic debris from the roof surface, prioritizing the clearing of drain sumps and drainage pathways to maintain proper water flow.' });
+    if (scopeChecked.repairs) scopeItems.push({ title:'Minor Preventative Repairs', body:'Where small issues are caught during a scheduled maintenance visit, minor preventative work may be performed on the spot and prioritized based on threat level. This is separate from any repairs already identified in a prior roof inspection, which are quoted and billed independently.' });
+
+    const annualGst = annualPrice * (gstRate/100);
+    const annualTotal = annualPrice + annualGst;
+    const semiGst = semiPrice * (gstRate/100);
+    const semiTotal = semiPrice + semiGst;
+    const areasList = (DATA.zoneLabels||[]).map(l => '<li>'+esc(l)+'</li>').join('');
+
+    const exclusions = [
+      ['Weather Dependency','All work is weather dependent. Scheduling may be adjusted to ensure safe and proper execution.'],
+      ['Roof Access','Safe, unobstructed, and efficient roof access must be provided by others.'],
+      ['Scope Limitations','Work performed under this program is preventative maintenance in nature. Structural deficiencies, full system failures, decking replacement, and any repairs already identified in a prior roof inspection are excluded and billed separately.'],
+      ['Leak Response & Permanent Repairs','Where water infiltration or significant deficiencies are identified during a maintenance visit, temporary repairs will be performed as part of this scope. Permanent repairs are excluded and will be quoted separately via written proposal.'],
+      ['Pre-Existing Conditions','Issues identified during a maintenance visit that fall outside the agreed scope will be documented in the photo report and quoted separately. No additional work will be performed without written authorization.'],
+      ['Repair Quantities','Any work required beyond the outlined maintenance scope will be documented via written change order prior to proceeding.'],
+      ['Interior Protection & Repairs','Protection of interior finishes and any interior repairs resulting from pre-existing leaks or conditions are excluded.'],
+      ['Hazardous Materials','Identification, testing, handling, or abatement of asbestos, mold, or other hazardous materials is excluded.'],
+      ['Permits & Inspections','Permits, inspections, engineering, testing, or third-party fees are excluded unless specifically listed.'],
+      ['Third-Party Assessment','Observations and photo reports provided by our team are for maintenance documentation purposes only and do not constitute an engineering or structural assessment.'],
+      ['Material Cost Adjustments','This proposal does not include future cost increases due to tariffs, epidemics, import duties, trade policy changes, or related market conditions. Any such increases will be documented via written change order and added to the program price.'],
+    ];
+
+    const guarText = 'Altera Roof Services Ltd. stands behind the quality of our work. All labor performed under this program is guaranteed for a period of '+guarYears+' year'+(guarYears>1?'s':'')+' from the date of completion. This guarantee covers defects in workmanship directly related to the scope of work outlined above and does not cover damage resulting from extreme weather events, third-party actions, or pre-existing conditions outside of our scope.'
+      + (includesInstall ? ' Where this project includes installation or modification work (e.g. sleeper curbs or similar), that specific work is instead guaranteed for the full duration of the maintenance contract term signed by the client, for as long as the maintenance program remains active.' : '');
+
+    const html = ''
+      + '<div class="rpt-hdr"><div><div class="rpt-logo">ALTERA<small>ROOF SERVICES LTD.</small></div></div>'
+      + '<div class="rpt-meta-right"><div style="font-size:16px;font-family:\\'DM Serif Display\\',serif;color:#5AAA72;margin-bottom:4px">PREVENTATIVE MAINTENANCE PROPOSAL</div>'
+      + '<div>Proposal #: '+esc(DATA.reportNum||'—')+'</div><div>Date: '+fmtDate(DATA.reportDate)+'</div></div></div>'
+      + '<div class="rpt-sec"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'
+      + '<td style="width:50%;vertical-align:top;padding-right:20px"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px">Prepared By</div>'
+      + '<div style="color:#1a1a1a;font-weight:600">'+esc(DATA.inspector||'Altera Roof Services')+'</div><div style="color:#555">Altera Roof Services Ltd.</div></td>'
+      + '<td style="width:50%;vertical-align:top"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px">Prepared For</div>'
+      + (DATA.ownerName?'<div style="color:#1a1a1a;font-weight:600">'+esc(DATA.ownerName)+'</div>':'')
+      + (DATA.ownerCo?'<div style="color:#555">'+esc(DATA.ownerCo)+'</div>':'')
+      + (DATA.propName?'<div style="color:#555">'+esc(DATA.propName)+'</div>':'')
+      + (DATA.propAddr?'<div style="color:#555">'+esc(DATA.propAddr)+'</div>':'')
+      + (DATA.ownerEmail?'<div style="color:#555">'+esc(DATA.ownerEmail)+'</div>':'')
+      + (DATA.ownerPhone?'<div style="color:#555">'+esc(DATA.ownerPhone)+'</div>':'')
+      + '</td></tr></table></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Why Maintenance Matters</div><p class="boiler">A well-maintained roof is one of the most cost-effective investments a building owner can make. Routine maintenance prevents minor issues from escalating into major structural failures, extends the service life of your existing roof system, and helps protect the interior of your building from water damage. At Altera Roof Services, our maintenance programs are designed to be proactive, not reactive — catching problems early, documenting conditions over time, and keeping your roof performing at its best season after season. This is especially valuable where a roof has gone without a consistent maintenance program in the past, or where prior upkeep fell short.</p></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Service Overview</div><p class="boiler">This proposal offers an ongoing <strong>Preventative Roof Maintenance Program</strong>, available as either an Annual or Semi-Annual visit schedule — pricing for both is provided below so you can choose what fits best. This program is separate from — and does not include — any repairs already identified in a prior roof inspection report; those are quoted and scheduled independently. Think of this program as the ongoing care that helps prevent the kind of deferred maintenance that leads to costly repairs down the road.</p></div>'
+      + (scopeItems.length ? '<div class="rpt-sec"><div class="rpt-h2">Scope of Maintenance Service</div>'+scopeItems.map(function(item){return '<div style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+item.title+'</div><p class="boiler">'+item.body+'</p></div>';}).join('')+'</div>' : '')
+      + '<div class="rpt-sec"><div class="rpt-h2">Photo Documentation &amp; Reporting</div><p class="boiler">Following each maintenance visit, a <strong>photo report</strong> will be provided including:</p><ul style="margin-top:10px;padding-left:20px;font-size:13px;color:#444;line-height:2"><li>Overall photos of each roof section</li><li>Before and after photos of maintenance work performed</li><li>Photographs of any new deficiencies requiring targeted repairs or further investigation</li></ul></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Areas Evaluated During Each Visit</div><ul style="padding-left:20px;font-size:13px;color:#444;line-height:2">'+areasList+'</ul></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Choose Your Program</div><p style="font-size:12px;color:#888;margin-bottom:14px;font-style:italic">Both options include the full scope above. Prices are per visit. This proposal is valid for '+validDays+' days.</p>'
+      + '<table class="price-tbl"><thead><tr><th></th><th>Annual (1 visit/year)</th><th>Semi-Annual (2 visits/year)</th></tr></thead><tbody>'
+      + '<tr><td>Price per Visit</td><td>'+fmt(annualPrice)+'</td><td>'+fmt(semiPrice)+'</td></tr>'
+      + '<tr><td>GST ('+gstRate+'%)</td><td>'+fmt(annualGst)+'</td><td>'+fmt(semiGst)+'</td></tr>'
+      + '<tr class="tot"><td><strong>Total per Visit</strong></td><td><strong>'+fmt(annualTotal)+'</strong></td><td><strong>'+fmt(semiTotal)+'</strong></td></tr>'
+      + '</tbody></table>'
+      + '<table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:13px"><tr>'
+      + '<td style="width:50%;padding-right:10px"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #999;border-radius:3px;vertical-align:middle;margin-right:8px"></span>I choose the <strong>Annual</strong> plan</td>'
+      + '<td style="width:50%"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #999;border-radius:3px;vertical-align:middle;margin-right:8px"></span>I choose the <strong>Semi-Annual</strong> plan</td>'
+      + '</tr></table>'
+      + '<p style="font-size:12px;color:#888;margin-top:12px;font-style:italic">Does not include repairs identified in any existing roof inspection report — those are priced separately.</p></div>'
+      + (includeExcl ? '<div class="rpt-sec"><div class="rpt-h2">Exclusions &amp; Conditions</div><ul class="excl-list">'+exclusions.map(function(e){return '<li><span><strong>'+e[0]+':</strong> '+e[1]+'</span></li>';}).join('')+'</ul></div>' : '')
+      + (includeGuar ? '<div class="rpt-sec"><div class="rpt-h2">Workmanship Guarantee</div><p class="boiler">'+guarText+'</p></div>' : '')
+      + '<div class="rpt-sec"><div class="rpt-h2">Work Approval</div><p class="boiler">By signing below, the client authorizes Altera Roof Services Ltd. to enroll this property in the Preventative Maintenance Program at the plan selected above (including GST). This approval is valid for '+validDays+' days from the proposal date above.</p><div class="sig-block"><div><div class="sig-line">Signature</div><div class="sig-line" style="margin-top:12px">Printed Name</div></div><div><div class="sig-line">Date</div><div class="sig-line" style="margin-top:12px">PO #</div></div></div></div>';
+
+    const out = document.getElementById('prop-output');
+    out.innerHTML = html;
+    out.style.display = 'block';
+    document.getElementById('proposal-builder').style.display = 'none';
+    out.scrollIntoView({ behavior:'smooth', block:'start' });
+  };
+})();
+<\/script>
+</body>
+</html>`;
+}
+
+// ─────────────────────────────────────────────
+// SUBMIT TO OFFICE (SharePoint via Supabase Edge Function)
+// ─────────────────────────────────────────────
+const SUBMIT_ENDPOINT = "https://iskbcuiljprhbyibyxlu.supabase.co/functions/v1/submit-inspection";
+const SUPABASE_ANON_KEY = "sb_publishable_UvBiek468bAfhRDp4F5E_Q_rVgQKoyi";
+// Restricted to the Maps Static API only — see the Google Cloud setup steps.
+const GOOGLE_MAPS_API_KEY = "AIzaSyD9eMwniubucJ8hv1uFodheIDGyGWN8FY8";
+
+// ─────────────────────────────────────────────
+// AUTO-FILL OVERHEAD MAP FROM PROPERTY ADDRESS
+// ─────────────────────────────────────────────
+async function geocodeAddress(fullAddress) {
+  // Geocoding first gives us precise rooftop-level coordinates, which
+  // centers the satellite image far more accurately than just handing
+  // Google a raw address string and letting Static Maps guess.
+  const params = new URLSearchParams({ address: fullAddress, key: GOOGLE_MAPS_API_KEY });
+  const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${params.toString()}`);
+  const data = await res.json();
+  if (data.status !== 'OK' || !data.results || !data.results.length) {
+    throw new Error('Could not locate that address (' + (data.status || 'unknown error') + '). Double check the address on the Property step.');
+  }
+  const loc = data.results[0].geometry.location;
+  return { lat: loc.lat, lng: loc.lng };
+}
+
+function buildStaticMapUrl(zoom, lat, lng) {
+  const params = new URLSearchParams({
+    center: `${lat},${lng}`,
+    zoom: String(zoom),
+    size: '640x640',
+    scale: '2',
+    maptype: 'satellite',
+    key: GOOGLE_MAPS_API_KEY
+  });
+  return `https://maps.googleapis.com/maps/api/staticmap?${params.toString()}`;
+}
+
+async function loadMapImage(zoom, lat, lng) {
+  const url = buildStaticMapUrl(zoom, lat, lng);
+  // Prefer fetch() — it lets us check the actual file size, which is how
+  // we detect Google's "no imagery here" placeholder (a small, mostly-blank
+  // image) versus a real satellite photo (much larger/denser).
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob.size < 9000) {
+        const err = new Error('NO_IMAGERY_AT_ZOOM');
+        err.code = 'NO_IMAGERY_AT_ZOOM';
+        throw err;
+      }
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Could not read the map image.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+  } catch (e) {
+    if (e.code === 'NO_IMAGERY_AT_ZOOM') throw e;
+    // fetch() blocked (e.g. CORS) — fall through to the <img> method below,
+    // which works regardless but can't reliably detect the placeholder image.
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      } catch (e) {
+        resolve(url); // tainted canvas — just use the URL directly
+      }
+    };
+    img.onerror = () => reject(new Error('Could not load map image — check the address and API key.'));
+    img.src = url;
+  });
+}
+
+async function loadMapImageWithFallback(startZoom, lat, lng) {
+  // Try the requested zoom, then automatically step out (wider) until we
+  // find a zoom level Google actually has imagery for at this location.
+  let zoom = startZoom;
+  let lastErr;
+  while (zoom >= 15) {
+    try {
+      const dataUrl = await loadMapImage(zoom, lat, lng);
+      return { dataUrl, zoom };
+    } catch (e) {
+      if (e.code !== 'NO_IMAGERY_AT_ZOOM') throw e;
+      lastErr = e;
+      zoom -= 1;
+    }
+  }
+  throw new Error('No satellite imagery is available for this address at any zoom level.');
+}
+
+async function autoFillMap() {
+  const fullAddress = [S.address, S.city, S.province, S.postal].filter(Boolean).join(', ');
+  if (!S.address) {
+    alert('Enter the Job Site Address on the Property step first, then come back here.');
+    return;
+  }
+  if (GOOGLE_MAPS_API_KEY === 'REPLACE_WITH_GOOGLE_MAPS_API_KEY') {
+    alert('Google Maps isn\'t connected yet — ask Claude to finish wiring up the API key.');
+    return;
+  }
+  const btn = document.getElementById('auto-map-btn');
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Locating property...';
+  try {
+    const { lat, lng } = await geocodeAddress(fullAddress);
+    S.mapLat = lat;
+    S.mapLng = lng;
+    S.mapOrigLat = lat;
+    S.mapOrigLng = lng;
+    if (!S.mapZoom) S.mapZoom = 20;
+    btn.textContent = '⏳ Loading satellite view...';
+    const { dataUrl, zoom } = await loadMapImageWithFallback(S.mapZoom, lat, lng);
+    S.mapZoom = zoom;
+    S.overheadImage = dataUrl;
+    save();
+    showMap();
+    document.getElementById('map-zoom-controls').style.display = 'flex';
+  } catch (e) {
+    alert('Could not load the satellite image for that address.\n\n' + e.message + '\n\nYou can still upload a photo manually below.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+async function adjustMapZoom(delta) {
+  if (S.mapLat == null || S.mapLng == null) return;
+  if (!S.mapZoom) S.mapZoom = 20;
+  const target = Math.max(15, Math.min(21, S.mapZoom + delta));
+  try {
+    // "+ Closer" should respect exactly what was asked (no silent fallback,
+    // since the person is deliberately trying to zoom in); "− Wider" always
+    // succeeds since going wider only ever has more imagery available.
+    const dataUrl = await loadMapImage(target, S.mapLat, S.mapLng);
+    S.mapZoom = target;
+    S.overheadImage = dataUrl;
+    save();
+    showMap();
+  } catch (e) {
+    if (e.code === 'NO_IMAGERY_AT_ZOOM') {
+      alert('No satellite imagery available that close for this location. Try "− Wider" instead.');
+    } else {
+      alert('Could not refresh the map image: ' + e.message);
+    }
+  }
+}
+
+async function panMap(direction) {
+  if (S.mapLat == null || S.mapLng == null) return;
+  const zoom = S.mapZoom || 20;
+  // Standard Web Mercator meters-per-pixel formula, using the logical 640px
+  // size (the "scale" param only affects output DPI, not geographic extent).
+  const metersPerPixel = 156543.03392 * Math.cos(S.mapLat * Math.PI / 180) / Math.pow(2, zoom);
+  const nudgePixels = 640 * 0.18; // move ~18% of the visible frame per tap
+  const nudgeMeters = metersPerPixel * nudgePixels;
+  const deltaLat = nudgeMeters / 111320;
+  const deltaLng = nudgeMeters / (111320 * Math.cos(S.mapLat * Math.PI / 180));
+
+  let newLat = S.mapLat, newLng = S.mapLng;
+  if (direction === 'up') newLat += deltaLat;
+  if (direction === 'down') newLat -= deltaLat;
+  if (direction === 'left') newLng -= deltaLng;
+  if (direction === 'right') newLng += deltaLng;
+
+  try {
+    const dataUrl = await loadMapImage(zoom, newLat, newLng);
+    S.mapLat = newLat;
+    S.mapLng = newLng;
+    S.overheadImage = dataUrl;
+    save();
+    showMap();
+  } catch (e) {
+    alert('Could not load imagery in that direction — you may be at the edge of available coverage.');
+  }
+}
+
+async function recenterMap() {
+  if (S.mapOrigLat == null || S.mapOrigLng == null) return;
+  try {
+    const dataUrl = await loadMapImage(S.mapZoom || 20, S.mapOrigLat, S.mapOrigLng);
+    S.mapLat = S.mapOrigLat;
+    S.mapLng = S.mapOrigLng;
+    S.overheadImage = dataUrl;
+    save();
+    showMap();
+  } catch (e) {
+    alert('Could not reload the original position: ' + e.message);
+  }
+}
+
+
+async function submitToOffice() {
+  const btn = document.getElementById('submit-office-btn');
+  if (!S.propName && !S.address) {
+    alert('Please enter a property name or address before submitting.');
+    return;
+  }
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending...';
+  try {
+    // Build the clean, standalone client-facing report HTML — a separate,
+    // one-time snapshot, not the live editable app — and send that
+    // (alongside a little metadata for job history) instead of raw form
+    // data. The server just uploads it as-is; no document generation
+    // library involved, so none of the Word-format quirks can happen here.
+    const html = buildOfficeReportHTML();
+    const res = await fetch(SUBMIT_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'apikey': SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({
+        html: html,
+        propName: S.propName, address: S.address, reportNum: S.reportNum,
+        reportDate: S.reportDate, inspector: S.inspector, overallCond: S.overallCond,
+        propertyId: S.propertyId || null
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Upload failed');
+    }
+    btn.textContent = '✅ Sent!';
+    alert('Inspection sent to the office. It will show up in the Inspections folder on SharePoint as an editable report — open it in any browser, click text to edit, then print to PDF when ready.');
+    setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 2000);
+  } catch (e) {
+    console.error(e);
+    alert('Could not send to office. Check your connection and try again.\n\n' + e.message);
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+}
+
+// ─────────────────────────────────────────────
+// PWA — register service worker for installability
+// ─────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  // Load saved state if it exists
+  if (window.__SAVED__) { Object.assign(S, window.__SAVED__); obsCounter = S.observations.length ? Math.max(0,...S.observations.map(o=>o._n||0)) : 0; }
+  else load();
+  if (!Array.isArray(S.roofTypes)) S.roofTypes = S.roofType ? [S.roofType] : [];
+
+  // Set today's date if empty
+  if (!S.reportDate) S.reportDate = new Date().toISOString().split('T')[0];
+  // Auto-generate a report number for brand-new inspections
+  if (!S.reportNum) generateReportNum();
+
+  buildInspUI();
+  bindFields();
+  renderRoofTypeChips();
+
+  // Restore overall condition
+  if (S.overallCond) {
+    const btn = document.querySelector(`.oc-btn[data-c="${S.overallCond}"]`);
+    if (btn) btn.classList.add('on');
+  }
+
+  // Restore scope checkboxes
+  if (document.getElementById('sc-assessment')) document.getElementById('sc-assessment').checked = S.scopeItems.assessment !== false;
+  if (document.getElementById('sc-sealant')) document.getElementById('sc-sealant').checked = S.scopeItems.sealant !== false;
+  if (document.getElementById('sc-debris')) document.getElementById('sc-debris').checked = S.scopeItems.debris !== false;
+  if (document.getElementById('sc-repairs')) document.getElementById('sc-repairs').checked = S.scopeItems.repairs !== false;
+  if (document.getElementById('sc-excl')) document.getElementById('sc-excl').checked = S.includeExclusions !== false;
+  if (document.getElementById('sc-guar')) document.getElementById('sc-guar').checked = S.includeGuarantee !== false;
+
+  // Restore map if image saved
+  if (S.overheadImage) showMap();
+
+  // Render observations
+  renderObs();
+  updateObsStats();
+  updatePriceSummary();
+});
+</script>
+</body>
+</html>
