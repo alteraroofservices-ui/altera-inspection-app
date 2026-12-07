@@ -175,8 +175,6 @@ select option{background:#1C2E22}
 /* REPORT - white output */
 .rpt{background:#fff;color:#1a1a1a;border-radius:var(--r);overflow:hidden;font-family:'DM Sans',sans-serif;margin-top:0}
 .rpt-hdr{background:#0F1A14;padding:26px 32px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
-.rpt-logo-img{height:84px;width:auto;display:block}
-.brand-logo{height:38px;width:auto;display:block}
 .rpt-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#5AAA72;line-height:1}
 .rpt-logo small{font-family:'DM Sans',sans-serif;font-size:10px;color:#9BB8A3;font-weight:400;display:block;margin-top:3px;letter-spacing:.8px}
 .rpt-logo .rpt-addr{font-family:'DM Sans',sans-serif;font-size:11px;color:#5A7A62;font-weight:400;margin-top:4px}
@@ -219,8 +217,8 @@ select option{background:#1C2E22}
 .rof{font-size:13px}
 .rof-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:3px}
 .rof-val{color:#333;line-height:1.55}
-.rpt-photos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;align-items:start}
-.rpt-photos img{width:100%;height:auto;max-height:2.2in;object-fit:contain;background:#f4f4f4;border-radius:5px;border:1px solid #ddd;display:block}
+.rpt-photos{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.rpt-photos img{width:76px;height:76px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
 /* Pricing table */
 .price-tbl{width:100%;border-collapse:collapse;font-size:13px}
 .price-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:8px 12px;text-align:left;border-bottom:1px solid #e0e0e0}
@@ -283,7 +281,7 @@ select option{background:#1C2E22}
 <!-- APP HEADER -->
 <div id="sticky-top-wrap">
 <div id="app-header">
-  <div class="brand"><img class="brand-logo" id="brand-logo" alt="Altera Roof Services Ltd."></div>
+  <div class="brand">ALTERA<small>Roof Services Ltd.</small></div>
   <div class="hdr-btns">
     <button class="btn btn-sm btn-outline" onclick="saveProgress()">💾 Save</button>
     <button class="btn btn-sm btn-danger" onclick="clearAll()">Clear</button>
@@ -322,16 +320,6 @@ select option{background:#1C2E22}
   </div>
   <div class="card">
     <div class="card-head">Property / Job Site</div>
-    <div class="frow c1">
-      <div class="fg"><label>Select Property</label>
-        <select id="f-propertyPicker" onchange="onPropertyPicked()">
-          <option value="">+ New Property (not listed below)</option>
-        </select>
-        <div id="property-history-box" style="display:none;margin-top:8px">
-          <button type="button" class="btn btn-sm btn-outline" onclick="viewPropertyHistory()">📋 View Past Inspections for This Property</button>
-        </div>
-      </div>
-    </div>
     <div class="frow c1">
       <div class="fg"><label>Property Name / Building Name</label><input type="text" id="f-propName" placeholder="e.g. Riverview Plaza, 123 Main Building"></div>
     </div>
@@ -399,17 +387,6 @@ select option{background:#1C2E22}
       <label>Roof System Type(s)</label>
       <div style="font-size:11px;color:var(--t3);margin-bottom:8px">Select all that apply — a property can have more than one system (e.g. a sloped shingle roof + a flat SBS section + a liquid membrane over a gutter)</div>
       <div id="roof-type-chips" class="rt-grid"></div>
-    </div>
-    <div class="frow c1">
-      <div class="fg"><label>Attachment Method</label>
-        <select id="f-attachment">
-          <option value="">— Select —</option>
-          <option value="protected-membrane">Protected Membrane Assembly</option>
-          <option value="adhesive">Adhesive Attached</option>
-          <option value="mechanical">Mechanically Attached</option>
-          <option value="partial">Partially Attached System</option>
-        </select>
-      </div>
     </div>
     <div class="frow c3">
       <div class="fg"><label>Slope Type</label>
@@ -550,9 +527,6 @@ select option{background:#1C2E22}
     <div class="frow c1">
       <div class="fg"><label>Recommended Next Steps / Scope</label><textarea id="f-scope" rows="3" placeholder="Recommended scope of maintenance or repair work..."></textarea></div>
     </div>
-    <div class="frow c1">
-      <div class="fg"><label>Approximate Roof Replacement Value ($)</label><input type="number" id="f-replacementValue" placeholder="e.g. 45000" min="0" step="500"></div>
-    </div>
   </div>
   <div class="nav-row">
     <button class="btn btn-outline" onclick="goTo(4)">← Back</button>
@@ -567,17 +541,6 @@ select option{background:#1C2E22}
      Never shown to the technician; there's no preview step anymore. -->
 <div id="rpt-body" style="display:none"></div>
 
-<!-- Property history modal -->
-<div id="history-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);max-width:500px;width:100%;max-height:80vh;overflow-y:auto;padding:22px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-      <div style="font-size:16px;font-weight:700;color:var(--t1)">Property History &amp; Repairs</div>
-      <button type="button" class="btn btn-sm btn-outline" onclick="closeHistoryModal()">✕ Close</button>
-    </div>
-    <div id="history-modal-body" style="font-size:13px;color:var(--t2)">Loading...</div>
-  </div>
-</div>
-
 <script>
 // ─────────────────────────────────────────────
 // STATE
@@ -585,25 +548,25 @@ select option{background:#1C2E22}
 const S = {
   reportDate: new Date().toISOString().split('T')[0],
   reportNum: '', inspector: 'Klayton Mawdsley',
-  propName: '', address: '', city: '', province: 'BC', postal: '', propType: '', propertyId: null,
+  propName: '', address: '', city: '', province: 'BC', postal: '', propType: '',
   ownerName: '', ownerCo: '', ownerPhone: '', ownerEmail: '', ownerAddress: '',
   bldgAge: '', storeys: '', access: '',
-  roofType: '', roofTypes: [], attachment: '', slopeType: '', roofAge: '', roofArea: '', layers: '',
+  roofType: '', roofTypes: [], slopeType: '', roofAge: '', roofArea: '', layers: '',
   mfr: '', lastService: '', warranty: 'unknown', warrantyExp: '',
   repairHistory: '', weather: '', temp: '',
   inspection: {},
   overheadImage: null, mapZoom: null, mapLat: null, mapLng: null, mapOrigLat: null, mapOrigLng: null,
   observations: [],
   overallCond: '',
-  summary: '', scope: '', replacementValue: '',
+  summary: '', scope: '',
   scopeItems: { assessment: true, sealant: true, debris: true, repairs: true },
+  validDays: '30', gstRate: '5', priceAdj: '0',
   includeExclusions: true, includeGuarantee: true
 };
 
 // ─────────────────────────────────────────────
 // INSPECTION ZONES DATA
 // ─────────────────────────────────────────────
-const ALTERA_LOGO = 'data:image/png;base64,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';
 const ZONES = [
   { id: 'membrane', label: 'Membrane & Surface', items: [
     { id: 'fieldMembrane', name: 'Field Membrane & Surface', hint: 'Overall condition, coating/granule wear, blistering' },
@@ -643,7 +606,6 @@ const PRI_COLORS = { immediate:'#F44336', urgent:'#FF9800', maint:'#78909C' };
 const PRI_LABELS = { immediate:'Immediate', urgent:'Urgent', maint:'Maintenance' };
 const COND_COLORS = { good:'#4CAF50', fair:'#FF9800', poor:'#F44336', na:'#90A4AE' };
 const COND_LABELS = { good:'Good', fair:'Fair', poor:'Poor', na:'N/A' };
-const ATTACHMENT_LABELS = { 'protected-membrane':'Protected Membrane Assembly', 'adhesive':'Adhesive Attached', 'mechanical':'Mechanically Attached', 'partial':'Partially Attached System' };
 
 const ROOF_TYPES = [
   { id: 'TPO', label: 'TPO (Thermoplastic Polyolefin)' },
@@ -752,6 +714,7 @@ function goTo(n) {
   });
   window.scrollTo(0, 0);
   if (n === 4) { renderObs(); updateObsStats(); }
+  if (n === 5) { updatePriceSummary(); }
 }
 // ─────────────────────────────────────────────
 // FORM BINDING
@@ -762,18 +725,19 @@ const FIELD_MAP = {
   'f-province':'province','f-postal':'postal','f-propType':'propType',
   'f-ownerName':'ownerName','f-ownerCo':'ownerCo','f-ownerPhone':'ownerPhone','f-ownerEmail':'ownerEmail','f-ownerAddress':'ownerAddress',
   'f-bldgAge':'bldgAge','f-storeys':'storeys','f-access':'access',
-  'f-attachment':'attachment','f-slopeType':'slopeType','f-roofAge':'roofAge','f-roofArea':'roofArea','f-layers':'layers',
+  'f-slopeType':'slopeType','f-roofAge':'roofAge','f-roofArea':'roofArea','f-layers':'layers',
   'f-mfr':'mfr','f-lastService':'lastService','f-warranty':'warranty','f-warrantyExp':'warrantyExp',
   'f-repairHistory':'repairHistory','f-weather':'weather','f-temp':'temp',
-  'f-summary':'summary','f-scope':'scope','f-replacementValue':'replacementValue',
+  'f-summary':'summary','f-scope':'scope',
+  'f-validDays':'validDays','f-gstRate':'gstRate','f-priceAdj':'priceAdj'
 };
 function bindFields() {
   Object.entries(FIELD_MAP).forEach(([id, key]) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.value = S[key] || '';
-    el.addEventListener('input', () => { S[key] = el.value; save(); });
-    el.addEventListener('change', () => { S[key] = el.value; save(); });
+    el.addEventListener('input', () => { S[key] = el.value; save(); if(id==='f-gstRate'||id==='f-priceAdj') updatePriceSummary(); });
+    el.addEventListener('change', () => { S[key] = el.value; save(); if(id==='f-gstRate'||id==='f-priceAdj') updatePriceSummary(); });
   });
 }
 
@@ -817,20 +781,9 @@ function setInspNotes(itemId, val) {
 // ─────────────────────────────────────────────
 // OVERHEAD MAP
 // ─────────────────────────────────────────────
-function hasAnyPins() {
-  return S.observations.some(o => Array.isArray(o.pins) && o.pins.length > 0);
-}
 function handleMapUpload(input) {
   const file = input.files[0];
   if (!file) return;
-  // A manually uploaded photo has no geographic relationship to whatever
-  // was there before, so existing pins can't be carried forward reliably —
-  // warn instead of silently leaving them pointing at the wrong spot.
-  if (S.overheadImage && hasAnyPins()) {
-    const ok = confirm('Replacing the photo will clear existing pins, since they won\'t line up with the new image. Continue?');
-    if (!ok) { input.value = ''; return; }
-    S.observations.forEach(o => { o.pins = []; });
-  }
   compressImage(file, 1400, 0.8).then(dataUrl => {
     S.overheadImage = dataUrl;
     S.mapZoom = null; S.mapLat = null; S.mapLng = null; S.mapOrigLat = null; S.mapOrigLng = null; // manually uploaded photo, not a Google satellite pull — hide zoom controls
@@ -1020,8 +973,9 @@ function renderObs() {
         <div class="frow c1" style="margin-bottom:12px">
           <div class="fg"><label>Description / Observation</label><textarea placeholder="Describe what was observed..." onchange="updateObsField('${obs.id}','description',this.value)" oninput="updateObsField('${obs.id}','description',this.value)">${esc(obs.description)}</textarea></div>
         </div>
-        <div class="frow c1" style="margin-bottom:12px">
-          <div class="fg"><label>Corrective Action</label><textarea placeholder="Recommended repair or action — what the crew needs to do, where, and how much (e.g. 12 lin ft)..." onchange="updateObsField('${obs.id}','corrective',this.value)" oninput="updateObsField('${obs.id}','corrective',this.value)">${esc(obs.corrective)}</textarea></div>
+        <div class="frow c2" style="margin-bottom:12px">
+          <div class="fg"><label>Corrective Action</label><textarea placeholder="Recommended repair or action..." onchange="updateObsField('${obs.id}','corrective',this.value)" oninput="updateObsField('${obs.id}','corrective',this.value)">${esc(obs.corrective)}</textarea></div>
+          <div class="fg"><label>Estimated Price ($)</label><input type="number" value="${obs.price||''}" placeholder="0.00" min="0" step="50" onchange="updateObsField('${obs.id}','price',this.value);updatePriceSummary()" oninput="updateObsField('${obs.id}','price',this.value);updatePriceSummary()"></div>
         </div>
         <div class="fg">
           <label>Photos</label>
@@ -1116,11 +1070,35 @@ function setOverall(btn) {
 }
 
 // ─────────────────────────────────────────────
+// PRICING
+// ─────────────────────────────────────────────
+function calcTotal() {
+  const base = S.observations.reduce((sum, o) => sum + (parseFloat(o.price) || 0), 0);
+  const adj = parseFloat(S.priceAdj) || 0;
+  return base + adj;
+}
+function updatePriceSummary() {
+  const box = document.getElementById('price-summary-box');
+  if (!box) return;
+  const total = calcTotal();
+  const gst = total * (parseFloat(S.gstRate) / 100);
+  const grand = total + gst;
+  const fmt = n => '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  box.innerHTML = `
+    <div class="price-box-row"><span>Subtotal (${S.observations.length} items)</span><span>${fmt(total)}</span></div>
+    <div class="price-box-row"><span>GST (${S.gstRate}%)</span><span>${fmt(gst)}</span></div>
+    <div class="price-box-row"><span>Total</span><span class="price-box-total">${fmt(grand)}</span></div>`;
+}
+
+// ─────────────────────────────────────────────
 // REPORT GENERATION
 // ─────────────────────────────────────────────
 function syncSummaryFields() {
   S.summary = document.getElementById('f-summary')?.value || S.summary;
   S.scope = document.getElementById('f-scope')?.value || S.scope;
+  S.validDays = document.getElementById('f-validDays')?.value || S.validDays;
+  S.gstRate = document.getElementById('f-gstRate')?.value || S.gstRate;
+  S.priceAdj = document.getElementById('f-priceAdj')?.value || S.priceAdj;
   save();
 }
 
@@ -1141,6 +1119,9 @@ function condBadge(c) {
 }
 
 function buildReport() {
+  const total = calcTotal();
+  const gst = total * (parseFloat(S.gstRate)/100);
+  const grand = total + gst;
   const propAddr = [S.address, S.city, S.province, S.postal].filter(Boolean).join(', ');
 
   // Inspection table rows
@@ -1164,18 +1145,19 @@ function buildReport() {
       const priLabel = obs.priority ? PRI_LABELS[obs.priority] : '—';
       const priBg = { immediate:'#FFEBEE', urgent:'#FFF3E0', season:'#FFFDE7', monitor:'#E8F5E9', maint:'#ECEFF1' };
       const priTxt = { immediate:'#C62828', urgent:'#E65100', season:'#F57F17', monitor:'#2E7D32', maint:'#546E7A' };
-      const photos = obs.photos.map(p => `<img src="${p}" alt="Observation photo">`).join('');
-      obsHTML += `<div class="rpt-obs" data-n="${i+1}">
+      const photos = obs.photos.map(p => `<img src="${p}" style="width:80px;height:80px;object-fit:cover;border-radius:5px;border:1px solid #ddd">`).join('');
+      obsHTML += `<div class="rpt-obs">
         <div class="rpt-obs-hdr">
           <div class="rpt-obs-num" style="background:${color}">${i+1}</div>
           <div class="rpt-obs-title">${esc(obs.title)||'Untitled'}</div>
           ${obs.priority?`<span style="font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:${priBg[obs.priority]||'#f0f0f0'};color:${priTxt[obs.priority]||'#333'}">${priLabel}</span>`:''}
+          ${obs.price?`<span style="margin-left:auto;font-size:13px;font-weight:700;color:#2D5A3D">${fmt$(obs.price)}</span>`:''}
         </div>
         <div class="rpt-obs-grid">
           <div class="rof"><div class="rof-lbl">Observation</div><div class="rof-val">${esc(obs.description)||'—'}</div></div>
           <div class="rof"><div class="rof-lbl">Corrective Action</div><div class="rof-val">${esc(obs.corrective)||'—'}</div></div>
         </div>
-        ${photos?`<div class="rpt-photos">${photos}</div>`:''}
+        ${photos?`<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">${photos}</div>`:''}
       </div>`;
     });
   } else {
@@ -1188,13 +1170,13 @@ function buildReport() {
     const pins = S.observations.map((obs, i) => {
       const obsPins = Array.isArray(obs.pins) ? obs.pins : [];
       const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
-      return obsPins.map(p => `<div class="rpt-mappin" data-n="${i+1}" style="position:absolute;left:${p.x*100}%;top:${p.y*100}%;transform:translate(-50%,-100%);z-index:10">
+      return obsPins.map(p => `<div style="position:absolute;left:${p.x*100}%;top:${p.y*100}%;transform:translate(-50%,-100%);z-index:10">
         <div style="width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)">
           <span style="transform:rotate(45deg)">${i+1}</span>
         </div>
       </div>`).join('');
     }).join('');
-    mapHTML = `<div class="rpt-mapbox" style="position:relative;display:inline-block;max-width:100%">
+    mapHTML = `<div style="position:relative;display:inline-block;max-width:100%">
       <img src="${S.overheadImage}" style="max-width:100%;display:block;border-radius:6px;border:1px solid #e0e0e0">
       ${pins}
     </div>`;
@@ -1207,7 +1189,8 @@ function buildReport() {
   document.getElementById('rpt-body').innerHTML = `
   <div class="rpt-hdr">
     <div>
-      <img class="rpt-logo-img" src="${ALTERA_LOGO}" alt="Altera Roof Services Ltd.">
+      <div class="rpt-logo">ALTERA<small>ROOF SERVICES LTD.</small>
+      </div>
     </div>
     <div class="rpt-meta-right">
       <div style="font-size:16px;font-family:'DM Serif Display',serif;color:#5AAA72;margin-bottom:4px">ROOF INSPECTION REPORT</div>
@@ -1227,7 +1210,6 @@ function buildReport() {
       <div class="rpt-info-item"><strong>Storeys:</strong> ${esc(S.storeys)||'—'}</div>
     </div>
     ${S.overallCond ? `<div style="margin-top:14px"><span style="font-size:12px;font-weight:600;color:#555;margin-right:8px">Overall Condition:</span><span class="rcb ${ocClass[S.overallCond]||''}">${ocLabels[S.overallCond]||''}</span></div>` : ''}
-    ${S.replacementValue ? `<div style="margin-top:10px;font-size:13px;color:#555"><strong style="color:#1a1a1a">Approx. Roof Replacement Value:</strong> ${fmt$(S.replacementValue)}</div>` : ''}
   </div>
 
   <div class="rpt-sec">
@@ -1245,7 +1227,6 @@ function buildReport() {
     <div class="rpt-h2">Roof System</div>
     <div class="rpt-info-grid">
       <div class="rpt-info-item"><strong>System Type:</strong> ${esc((S.roofTypes||[]).map(id => (ROOF_TYPES.find(r=>r.id===id)||{}).label || id).join(', ')) || '—'}</div>
-      <div class="rpt-info-item"><strong>Attachment Method:</strong> ${esc(ATTACHMENT_LABELS[S.attachment])||'—'}</div>
       <div class="rpt-info-item"><strong>Slope:</strong> ${esc(S.slopeType)||'—'}</div>
       <div class="rpt-info-item"><strong>Approx. Age:</strong> ${S.roofAge?S.roofAge+' years':'—'}</div>
       <div class="rpt-info-item"><strong>Area:</strong> ${esc(S.roofArea)||'—'}</div>
@@ -1276,7 +1257,44 @@ function buildReport() {
     ${S.summary?`<div style="margin-bottom:14px"><div class="rof-lbl">Executive Summary</div><div class="boiler">${esc(S.summary)}</div></div>`:''}
     ${S.scope?`<div><div class="rof-lbl">Recommended Scope</div><div class="boiler">${esc(S.scope)}</div></div>`:''}
   </div>` : ''}
-  `;
+
+  ${(() => {
+    // Repair pricing lives HERE, in the Inspection Report — not in the
+    // Maintenance Proposal. These are corrective items tied specifically
+    // to what was found during THIS inspection (existing damage, deferred
+    // upkeep from before Altera was involved, etc.) — a one-time repair
+    // cost, distinct from the separate recurring maintenance program.
+    const priced = S.observations.filter(o => o.corrective || o.price);
+    if (!priced.length) return '';
+    const total = calcTotal();
+    const gstRate = parseFloat(S.gstRate) || 5;
+    const gst = total * (gstRate / 100);
+    const grand = total + gst;
+    const rows = priced.map((o, i) => {
+      const idx = S.observations.indexOf(o) + 1;
+      const priLabel = o.priority ? PRI_LABELS[o.priority] : '—';
+      return `<tr><td>${idx}</td><td>${esc(o.corrective || o.title || 'Repair item')}</td><td>${priLabel}</td><td>${o.price ? fmt$(o.price) : '—'}</td></tr>`;
+    }).join('');
+    return `<div class="rpt-sec">
+      <div class="rpt-h2">Recommended Repairs &amp; Pricing</div>
+      <p style="font-size:12px;color:#888;margin-bottom:12px;font-style:italic">One-time corrective work for the items identified above — separate from any ongoing maintenance program.</p>
+      <table class="price-tbl">
+        <thead><tr><th>#</th><th>Item / Corrective Action</th><th>Priority</th><th>Price</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <table class="price-tbl" style="margin-top:12px;max-width:360px;margin-left:auto">
+        <tbody>
+          <tr><td>Subtotal</td><td>${fmt$(total)}</td></tr>
+          <tr><td>GST (${gstRate}%)</td><td>${fmt$(gst)}</td></tr>
+          <tr class="tot"><td><strong>Total + GST</strong></td><td><strong>${fmt$(grand)}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>`;
+  })()}
+
+  <div class="rpt-sec" style="background:#f9fafb">
+    <p style="font-size:11px;color:#888;font-style:italic">This report is for maintenance documentation purposes only and does not constitute an engineering or structural assessment. Altera Roof Services Ltd. — ${fmtDate(S.reportDate)}</p>
+  </div>`;
 }
 
 // ─────────────────────────────────────────────
@@ -1289,384 +1307,6 @@ function buildReport() {
 // (see below) so the sales-facing Maintenance Proposal gets assembled
 // after the fact, not by the technician in the field.
 // ─────────────────────────────────────────────
-// ─────────────────────────────────────────────
-// REPAIR PRICING & APPROVAL BLOCK (office copy only)
-// Technicians never see or enter prices. In the office copy each observation
-// becomes a priced line the client can Approve (do it now) or Defer (next
-// year's budget). Totals, the approval wording, the work order and the
-// repair-database save are all driven off those choices by officeRuntime().
-// ─────────────────────────────────────────────
-function buildRepairsHTML() {
-  if (!S.observations.length) {
-    return `<div class="rpt-sec" style="background:#f9fafb"><p style="font-size:11px;color:#888;font-style:italic">This report is for maintenance documentation purposes only and does not constitute an engineering or structural assessment. Altera Roof Services Ltd. — ${fmtDate(S.reportDate)}</p></div>`;
-  }
-  const rows = S.observations.map((o, i) => {
-    const n = i + 1;
-    const pri = o.priority ? PRI_LABELS[o.priority] : '—';
-    const color = o.priority ? PRI_COLORS[o.priority] : '#5AAA72';
-    return `<tr class="rp-row" data-n="${n}">
-      <td class="rp-n"><span class="rp-dot" style="background:${color}">${n}</span></td>
-      <td class="rp-item"><div class="rp-title" contenteditable="true">${esc(o.title) || 'Untitled'}</div><div class="rp-act" contenteditable="true">${esc(o.corrective) || '—'}</div></td>
-      <td class="rp-pri">${pri}</td>
-      <td class="rp-price"><span class="rp-dollar">$</span><input class="rp-price-in" type="text" inputmode="decimal" placeholder="0.00" data-n="${n}"></td>
-      <td class="rp-dec"><label><input type="radio" name="dec-${n}" value="approve" data-n="${n}"> Approve</label><label><input type="radio" name="dec-${n}" value="defer" data-n="${n}"> Defer</label></td>
-    </tr>`;
-  }).join('');
-  return `
-    <div class="rpt-sec">
-      <div class="rpt-h2">Recommended Repairs &amp; Pricing</div>
-      <p class="rp-intro">Each item below is one-time repair work found during this inspection. For every item, mark <strong>Approve</strong> to have us complete it now, or <strong>Defer</strong> to plan it for a future budget. Only approved items are included in the total and in the work order.</p>
-      <div class="rp-controls no-print">
-        <label>GST % <input type="text" id="rp-gst" value="5" inputmode="decimal" style="width:48px"></label>
-        <span id="rp-status" class="rp-status"></span>
-        <span style="flex:1"></span>
-        <button type="button" onclick="saveRepairs()">💾 Save decisions to repair database</button>
-        <button type="button" onclick="createWorkOrder()">📋 Create Work Order</button>
-      </div>
-      <table class="rp-tbl">
-        <thead><tr><th style="width:34px">#</th><th>Item / Corrective Action</th><th style="width:92px">Priority</th><th style="width:112px;text-align:right">Price</th><th style="width:104px">Client Decision</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <table class="price-tbl" style="margin-top:12px;max-width:380px;margin-left:auto">
-        <tbody>
-          <tr><td>Approved items subtotal</td><td id="rp-sub">$0.00</td></tr>
-          <tr><td>GST (<span id="rp-gst-lbl">5</span>%)</td><td id="rp-gstamt">$0.00</td></tr>
-          <tr class="tot"><td><strong>Total approved + GST</strong></td><td><strong id="rp-total">$0.00</strong></td></tr>
-        </tbody>
-      </table>
-      <p class="rp-ref">For reference — all recommended items together: <strong id="rp-all">$0.00</strong> including GST.</p>
-    </div>
-    <div class="rpt-sec" id="deferred-sec" style="display:none">
-      <div class="rpt-h2">Deferred Items — Planned for a Future Budget</div>
-      <p class="rp-intro">These items were not approved at this time. They remain recommended work and are recorded for the property. Prices are estimates and may change.</p>
-      <table class="price-tbl"><thead><tr><th>#</th><th>Item / Corrective Action</th><th>Priority</th><th>Estimated Price</th></tr></thead><tbody id="deferred-body"></tbody></table>
-      <p class="rp-ref">Estimated total of deferred items (before GST): <strong id="def-total">$0.00</strong></p>
-    </div>
-    <div class="rpt-sec">
-      <div class="rpt-h2">Repair Approval</div>
-      <p class="boiler" contenteditable="true">By signing below, the client authorizes Altera Roof Services Ltd. to complete the items marked <strong>Approve</strong> above for a total of <strong id="ap-total">$0.00</strong> (including GST). Items marked <strong>Defer</strong> are not part of this approval. This approval covers repair work only and does not enroll the client in any ongoing maintenance program.</p>
-      <div class="sig-block">
-        <div><div class="sig-line">Signature</div><div class="sig-line" style="margin-top:12px">Printed Name</div></div>
-        <div><div class="sig-line">Date</div><div class="sig-line" style="margin-top:12px">PO #</div></div>
-      </div>
-      <p style="font-size:11px;color:#888;font-style:italic;margin-top:22px">This report is for maintenance documentation purposes only and does not constitute an engineering or structural assessment. Altera Roof Services Ltd. — ${fmtDate(S.reportDate)}</p>
-    </div>`;
-}
-
-// ─────────────────────────────────────────────
-// OFFICE-COPY RUNTIME
-// This function is never called inside the technician app. Its source text
-// is embedded into the office HTML file (via .toString()) and runs there.
-// Keeping it as real code (not a giant template string) means no escaping
-// problems and it can be syntax-checked like everything else.
-// ─────────────────────────────────────────────
-function officeRuntime() {
-  const DATA = JSON.parse(document.getElementById('__office_data').textContent);
-  const $ = (id) => document.getElementById(id);
-  const PRI_LABELS = { immediate: 'Immediate', urgent: 'Urgent', maint: 'Maintenance' };
-  const rows = Array.from(document.querySelectorAll('.rp-row'));
-  const LS_KEY = 'altera-office:' + (DATA.reportNum || '') + ':' + (DATA.propName || '');
-
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function money(n) { return '$' + (parseFloat(n) || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function toNum(v) { const x = parseFloat(String(v || '').replace(/[^0-9.\-]/g, '')); return isNaN(x) ? 0 : x; }
-  function fmtDate(d) {
-    if (!d) return '';
-    return new Date(d + 'T12:00:00').toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
-  }
-  function today() { return new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }); }
-  function textOf(el) { return el ? el.innerText.replace(/\s+\n/g, '\n').trim() : ''; }
-  function decisionOf(tr) { const r = tr.querySelector('input[type=radio]:checked'); return r ? r.value : ''; }
-
-  // ── remember prices/decisions if the file is closed and reopened ──
-  function persist() {
-    try {
-      const st = { gst: $('rp-gst') ? $('rp-gst').value : '5', rows: {} };
-      rows.forEach(tr => { st.rows[tr.dataset.n] = { p: tr.querySelector('.rp-price-in').value, d: decisionOf(tr) }; });
-      localStorage.setItem(LS_KEY, JSON.stringify(st));
-    } catch (e) {}
-  }
-  function restore() {
-    try {
-      const st = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (!st) return;
-      if ($('rp-gst') && st.gst) $('rp-gst').value = st.gst;
-      rows.forEach(tr => {
-        const r = st.rows && st.rows[tr.dataset.n];
-        if (!r) return;
-        tr.querySelector('.rp-price-in').value = r.p || '';
-        if (r.d) { const rb = tr.querySelector('input[value="' + r.d + '"]'); if (rb) rb.checked = true; }
-      });
-    } catch (e) {}
-  }
-
-  // ── live totals ──
-  function recalc() {
-    if (!rows.length) return;
-    const gstPct = toNum($('rp-gst').value);
-    let approved = 0, all = 0, defTotal = 0, nA = 0, nD = 0, nU = 0;
-    let defRows = '';
-    rows.forEach(tr => {
-      const price = toNum(tr.querySelector('.rp-price-in').value);
-      const dec = decisionOf(tr);
-      all += price;
-      tr.classList.toggle('is-approve', dec === 'approve');
-      tr.classList.toggle('is-defer', dec === 'defer');
-      if (dec === 'approve') { approved += price; nA++; }
-      else if (dec === 'defer') {
-        defTotal += price; nD++;
-        defRows += '<tr><td>' + tr.dataset.n + '</td><td>' + esc(textOf(tr.querySelector('.rp-title'))) + ' — ' + esc(textOf(tr.querySelector('.rp-act'))) +
-          '</td><td>' + esc(textOf(tr.querySelector('.rp-pri'))) + '</td><td>' + (price ? money(price) : '—') + '</td></tr>';
-      } else nU++;
-    });
-    const gst = approved * gstPct / 100;
-    $('rp-sub').textContent = money(approved);
-    $('rp-gst-lbl').textContent = gstPct;
-    $('rp-gstamt').textContent = money(gst);
-    $('rp-total').textContent = money(approved + gst);
-    $('ap-total').textContent = money(approved + gst);
-    $('rp-all').textContent = money(all * (1 + gstPct / 100));
-    $('deferred-sec').style.display = nD ? 'block' : 'none';
-    $('deferred-body').innerHTML = defRows;
-    $('def-total').textContent = money(defTotal);
-    $('rp-status').textContent = nA + ' approved · ' + nD + ' deferred' + (nU ? ' · ' + nU + ' not yet decided' : '');
-    persist();
-    return { nA: nA, nD: nD, nU: nU };
-  }
-
-  // ── a new, separate document (work order / maintenance proposal) ──
-  function docCss() { return $('office-css').textContent; }
-  function logoSrc() { const l = document.querySelector('.rpt-logo-img'); return l ? l.src : ''; }
-  function shell(title, inner, extraCss) {
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' + esc(title) + '</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">' +
-      '<style>' + docCss() + (extraCss || '') + '</style></head><body>' +
-      '<div class="toolbar"><span>Click any text to edit it. When it looks right, print or save it as a PDF.</span>' +
-      '<div class="btns"><button onclick="window.print()">🖨 Print / Save as PDF</button></div></div>' +
-      '<div class="page-wrap"><div class="rpt" contenteditable="true" spellcheck="false">' + inner + '</div></div></body></html>';
-  }
-  function openDoc(html) {
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    const w = window.open(url, '_blank');
-    if (!w) alert('Your browser blocked the new window. Allow pop-ups for this page, then click the button again.');
-  }
-  function docHeader(title, lines) {
-    return '<div class="rpt-hdr"><div><img class="rpt-logo-img" src="' + logoSrc() + '" alt="Altera Roof Services Ltd."></div>' +
-      '<div class="rpt-meta-right"><div class="doc-title">' + esc(title) + '</div>' + lines.map(l => '<div>' + esc(l) + '</div>').join('') + '</div></div>';
-  }
-
-  // ─────────────── WORK ORDER ───────────────
-  window.createWorkOrder = function () {
-    const st = recalc();
-    if (!st || !st.nA) { alert('Mark at least one item as Approve first. The work order only contains approved items.'); return; }
-    if (st.nU && !confirm(st.nU + ' item(s) have no decision yet and will be left off the work order. Continue?')) return;
-
-    const approved = rows.filter(tr => decisionOf(tr) === 'approve');
-    const nums = approved.map(tr => tr.dataset.n);
-
-    const items = approved.map(tr => {
-      const n = tr.dataset.n;
-      const obs = document.querySelector('.rpt-obs[data-n="' + n + '"]');
-      const found = obs ? textOf(obs.querySelectorAll('.rof-val')[0]) : '';
-      const photos = obs ? Array.from(obs.querySelectorAll('.rpt-photos img')).map(i => i.src) : [];
-      const pri = textOf(tr.querySelector('.rp-pri'));
-      const color = tr.querySelector('.rp-dot').style.background;
-      return '<div class="wo-item">' +
-        '<div class="rpt-obs-hdr"><div class="rpt-obs-num" style="background:' + color + '">' + n + '</div>' +
-        '<div class="rpt-obs-title">' + esc(textOf(tr.querySelector('.rp-title'))) + '</div>' +
-        '<span class="wo-pri">' + esc(pri) + '</span></div>' +
-        '<div class="rpt-obs-grid">' +
-        '<div class="rof"><div class="rof-lbl">What was found</div><div class="rof-val">' + esc(found || '—').replace(/\n/g, '<br>') + '</div></div>' +
-        '<div class="rof"><div class="rof-lbl">Work to complete</div><div class="rof-val wo-work">' + esc(textOf(tr.querySelector('.rp-act'))).replace(/\n/g, '<br>') + '</div></div>' +
-        '</div>' +
-        (photos.length ? '<div class="rpt-photos">' + photos.map(s => '<img src="' + s + '" alt="Reference photo">').join('') + '</div>' : '') +
-        '<div class="wo-check"><span class="wo-box"></span> Work completed &nbsp;&nbsp;&nbsp; <span class="wo-box"></span> Completion photos taken' +
-        '<span class="wo-line">Completed by</span><span class="wo-line">Date</span></div>' +
-        '<div class="wo-notes"><div class="rof-lbl">Crew notes</div><div class="wo-nl"></div><div class="wo-nl"></div></div>' +
-        '</div>';
-    }).join('');
-
-    // overview map: only the approved items' pins
-    let mapHtml = '';
-    const mapBox = document.querySelector('.rpt-mapbox');
-    if (mapBox) {
-      const clone = mapBox.cloneNode(true);
-      clone.querySelectorAll('.rpt-mappin').forEach(p => { if (nums.indexOf(p.dataset.n) === -1) p.remove(); });
-      mapHtml = '<div class="wo-map">' + clone.outerHTML + '</div>';
-    }
-    const legend = approved.map(tr => '<li><strong>' + tr.dataset.n + '.</strong> ' + esc(textOf(tr.querySelector('.rp-title'))) + '</li>').join('');
-    const woNum = 'WO-' + (DATA.reportNum || 'NEW');
-
-    const inner =
-      docHeader('WORK ORDER', ['Work Order #: ' + woNum, 'Issued: ' + today(), 'From inspection report: ' + (DATA.reportNum || '—') + (DATA.reportDate ? ' (' + fmtDate(DATA.reportDate) + ')' : '')]) +
-      '<div class="rpt-sec"><div class="rpt-h2">Job Details</div><div class="rpt-info-grid">' +
-      '<div class="rpt-info-item"><strong>Property:</strong> ' + esc(DATA.propName || '—') + '</div>' +
-      '<div class="rpt-info-item"><strong>Site contact:</strong> ' + esc(DATA.ownerName || '—') + (DATA.ownerPhone ? ' · ' + esc(DATA.ownerPhone) : '') + '</div>' +
-      '<div class="rpt-info-item"><strong>Job site address:</strong> ' + esc(DATA.propAddr || '—') + '</div>' +
-      '<div class="rpt-info-item"><strong>Inspected by:</strong> ' + esc(DATA.inspector || '—') + '</div>' +
-      '<div class="rpt-info-item"><strong>Scheduled date:</strong> ______________________</div>' +
-      '<div class="rpt-info-item"><strong>Crew:</strong> ______________________</div>' +
-      '</div></div>' +
-      '<div class="rpt-sec"><div class="rpt-h2">Work to Complete — ' + approved.length + ' item' + (approved.length > 1 ? 's' : '') + '</div>' +
-      '<p class="rp-intro">Complete only the items listed here, numbered the same as the inspection report. Reference photos show where each item is. Photograph the finished work for each item.</p>' +
-      mapHtml + '<ul class="wo-legend">' + legend + '</ul></div>' +
-      '<div class="rpt-sec wo-items">' + items + '</div>' +
-      '<div class="rpt-sec"><div class="rpt-h2">Completion Sign-Off</div>' +
-      '<div class="wo-check" style="margin-bottom:6px"><span class="wo-box"></span> All items above completed &nbsp;&nbsp;&nbsp; <span class="wo-box"></span> Site cleaned up &nbsp;&nbsp;&nbsp; <span class="wo-box"></span> Completion photos uploaded</div>' +
-      '<div class="sig-block"><div><div class="sig-line">Crew lead signature</div></div><div><div class="sig-line">Date completed</div></div></div>' +
-      '<div class="rof-lbl" style="margin-top:18px">Notes for the office</div><div class="wo-nl"></div><div class="wo-nl"></div></div>';
-
-    const extra = '.doc-title{font-size:18px;font-family:"DM Serif Display",serif;color:#5AAA72;margin-bottom:4px;letter-spacing:.5px}' +
-      '.wo-item{padding:16px 0 18px;border-bottom:1px solid #e6e6e6}.wo-item:last-child{border-bottom:none}' +
-      '.wo-pri{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:#eef2ef;color:#2D5A3D}' +
-      '.wo-work{font-weight:600;color:#1a1a1a}.wo-check{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12px;color:#333}' +
-      '.wo-box{display:inline-block;width:15px;height:15px;border:1.5px solid #555;border-radius:3px;margin-right:4px}' +
-      '.wo-line{display:inline-block;min-width:170px;border-bottom:1px solid #999;margin-left:22px;font-size:10px;color:#888;padding-top:16px}' +
-      '.wo-nl{border-bottom:1px solid #bbb;height:22px}.wo-notes{margin-top:10px}' +
-      '.wo-map{margin-bottom:12px}.wo-legend{margin:12px 0 0;padding-left:0;list-style:none;font-size:13px;color:#333;columns:2;line-height:1.8}' +
-      '@media print{.wo-item{break-inside:avoid;page-break-inside:avoid}}';
-    openDoc(shell('Work Order — ' + (DATA.propName || DATA.propAddr || ''), inner, extra));
-  };
-
-  // ─────────────── MAINTENANCE PROPOSAL (its own document) ───────────────
-  window.createProposal = function () {
-    const val = (id) => $(id).value;
-    const chk = (id) => $(id).checked;
-    const annualPrice = toNum(val('pb-annualPrice'));
-    const semiPrice = toNum(val('pb-semiPrice'));
-    const validDays = val('pb-validDays') || 30;
-    const gstRate = toNum(val('pb-gstRate') || 5);
-    const guarYears = parseInt(val('pb-guarYears') || 1);
-    const installs = chk('pb-installation');
-
-    const plan = function (name, visits, perVisit) {
-      const yearly = perVisit * visits;
-      const gst = yearly * gstRate / 100;
-      return '<div class="plan"><div class="plan-name">' + name + '</div>' +
-        '<div class="plan-visits">' + visits + ' visit' + (visits > 1 ? 's' : '') + ' per year</div>' +
-        '<div class="plan-price">' + money(yearly + gst) + '<span> / year</span></div>' +
-        '<div class="plan-math">' + visits + ' × ' + money(perVisit) + ' = ' + money(yearly) + ' + ' + gstRate + '% GST</div>' +
-        '<div class="plan-pick"><span class="wo-box"></span> I choose this plan</div></div>';
-    };
-
-    const included = [];
-    if (chk('pb-assessment')) included.push(['Roof check', 'A foreman walks the roof and looks for damage, wear and anything that has changed since the last visit.']);
-    if (chk('pb-sealant')) included.push(['Sealant touch-ups', 'We re-seal small gaps around pipes, vents, flashings and parapet caps before they become leaks.']);
-    if (chk('pb-debris')) included.push(['Debris removal', 'We clear leaves, moss and debris off the roof and out of the drains so water can flow.']);
-    if (chk('pb-repairs')) included.push(['Small fixes on the spot', 'Minor issues are fixed during the visit where practical, most urgent first.']);
-
-    const goodToKnow = [
-      ['Larger repairs are quoted separately.', 'If we find a bigger problem, we send you a price and wait for your approval before doing any work.'],
-      ['Weather.', 'We may move a visit to keep the crew safe and the work done properly.'],
-      ['Roof access.', 'Safe, clear access to the roof needs to be provided.'],
-      ['Not included.', 'Hazardous material work, interior repairs, permits and engineering.']
-    ];
-    const fullTerms = [
-      ['Weather Dependency', 'All work is weather dependent. Scheduling may be adjusted to ensure safe and proper execution.'],
-      ['Roof Access', 'Safe, unobstructed, and efficient roof access must be provided by others.'],
-      ['Scope Limitations', 'Work performed under this program is preventative maintenance in nature. Structural deficiencies, full system failures, decking replacement, and any repairs already identified in a prior roof inspection are excluded and billed separately.'],
-      ['Leak Response & Permanent Repairs', 'Where water infiltration or significant deficiencies are identified during a maintenance visit, temporary repairs will be performed as part of this scope. Permanent repairs are excluded and will be quoted separately via written proposal.'],
-      ['Pre-Existing Conditions', 'Issues identified during a maintenance visit that fall outside the agreed scope will be documented in the photo report and quoted separately. No additional work will be performed without written authorization.'],
-      ['Repair Quantities', 'Any work required beyond the outlined maintenance scope will be documented via written change order prior to proceeding.'],
-      ['Interior Protection & Repairs', 'Protection of interior finishes and any interior repairs resulting from pre-existing leaks or conditions are excluded.'],
-      ['Hazardous Materials', 'Identification, testing, handling, or abatement of asbestos, mold, or other hazardous materials is excluded.'],
-      ['Permits & Inspections', 'Permits, inspections, engineering, testing, or third-party fees are excluded unless specifically listed.'],
-      ['Third-Party Assessment', 'Observations and photo reports provided by our team are for maintenance documentation purposes only and do not constitute an engineering or structural assessment.'],
-      ['Material Cost Adjustments', 'This proposal does not include future cost increases due to tariffs, epidemics, import duties, trade policy changes, or related market conditions. Any such increase will be documented via written change order and added to the program price.']
-    ];
-    const guar = 'Altera Roof Services Ltd. guarantees the labour on all work done under this plan for ' + guarYears + ' year' + (guarYears > 1 ? 's' : '') +
-      ' from the date it is completed. This covers defects in our workmanship. It does not cover storm damage, damage caused by others, or conditions that existed before our work.' +
-      (installs ? ' Anything we install or modify for you (for example, sleeper curbs) is guaranteed for as long as your maintenance plan stays active.' : '');
-
-    const inner =
-      docHeader('ROOF MAINTENANCE PLAN', ['Proposal #: ' + (DATA.reportNum || '—'), 'Date: ' + today(), 'Valid for ' + validDays + ' days']) +
-      '<div class="rpt-sec"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr>' +
-      '<td style="width:50%;vertical-align:top;padding-right:20px"><div class="rof-lbl">Prepared for</div>' +
-      (DATA.ownerName ? '<div style="font-weight:600">' + esc(DATA.ownerName) + '</div>' : '') +
-      (DATA.ownerCo ? '<div>' + esc(DATA.ownerCo) + '</div>' : '') +
-      (DATA.propName ? '<div>' + esc(DATA.propName) + '</div>' : '') +
-      (DATA.propAddr ? '<div>' + esc(DATA.propAddr) + '</div>' : '') + '</td>' +
-      '<td style="width:50%;vertical-align:top"><div class="rof-lbl">Prepared by</div><div style="font-weight:600">Altera Roof Services Ltd.</div>' +
-      (DATA.ownerEmail ? '' : '') + '</td></tr></table></div>' +
-      '<div class="rpt-sec"><div class="rpt-h2">Keep your roof in shape, year after year</div>' +
-      '<p class="boiler">This plan is a regular visit from our crew to keep your roof watertight and to catch small problems while they are still small and cheap to fix. It is a separate service from any repairs in your inspection report.</p></div>' +
-      '<div class="rpt-sec"><div class="rpt-h2">Choose your plan</div><div class="plans">' + plan('Annual', 1, annualPrice) + plan('Semi-Annual', 2, semiPrice) + '</div></div>' +
-      '<div class="rpt-sec"><div class="rpt-h2">What you get on every visit</div><ul class="inc-list">' +
-      included.map(i => '<li><strong>' + i[0] + '.</strong> ' + i[1] + '</li>').join('') +
-      '<li><strong>Photo report.</strong> After each visit you receive photos of the roof and of any work we did, plus anything new we noticed.</li></ul>' +
-      ((DATA.zoneLabels || []).length ? '<p class="inc-areas"><strong>We look at:</strong> ' + DATA.zoneLabels.map(esc).join(' · ') + '.</p>' : '') + '</div>' +
-      '<div class="rpt-sec"><div class="rpt-h2">Good to know</div><ul class="inc-list">' +
-      goodToKnow.map(g => '<li><strong>' + g[0] + '</strong> ' + g[1] + '</li>').join('') + '</ul></div>' +
-      (chk('pb-guar') ? '<div class="rpt-sec"><div class="rpt-h2">Our guarantee</div><p class="boiler">' + guar + '</p></div>' : '') +
-      '<div class="rpt-sec"><div class="rpt-h2">Approval</div>' +
-      '<p class="boiler">By signing below, you choose the plan ticked above and authorize Altera Roof Services Ltd. to perform it at the price shown (GST included). This offer is valid for ' + validDays + ' days from the date above.</p>' +
-      '<div class="sig-block"><div><div class="sig-line">Signature</div><div class="sig-line" style="margin-top:12px">Printed Name</div></div>' +
-      '<div><div class="sig-line">Date</div><div class="sig-line" style="margin-top:12px">PO #</div></div></div></div>' +
-      (chk('pb-excl') ? '<div class="rpt-sec"><div class="rpt-h2">Full Terms &amp; Conditions</div><ul class="excl-list">' +
-        fullTerms.map(e => '<li><span><strong>' + e[0] + ':</strong> ' + e[1] + '</span></li>').join('') + '</ul></div>' : '');
-
-    const extra = '.doc-title{font-size:18px;font-family:"DM Serif Display",serif;color:#5AAA72;margin-bottom:4px;letter-spacing:.5px}' +
-      '.plans{display:flex;gap:16px}.plan{flex:1;border:2px solid #cfe3d6;border-radius:10px;padding:18px 20px;background:#F7FAF8;text-align:center}' +
-      '.plan-name{font-family:"DM Serif Display",serif;font-size:18px;color:#2D5A3D}.plan-visits{font-size:12px;color:#666;margin:2px 0 10px}' +
-      '.plan-price{font-size:28px;font-weight:700;color:#1a1a1a}.plan-price span{font-size:13px;font-weight:500;color:#666}' +
-      '.plan-math{font-size:11px;color:#888;margin-top:4px}.plan-pick{margin-top:14px;font-size:12px;font-weight:600;color:#2D5A3D}' +
-      '.wo-box{display:inline-block;width:15px;height:15px;border:1.5px solid #555;border-radius:3px;margin-right:6px;vertical-align:-3px;background:#fff}' +
-      '.inc-list{margin:0;padding-left:20px;font-size:13px;color:#444;line-height:1.7}.inc-list li{margin-bottom:5px}' +
-      '.inc-areas{font-size:12px;color:#666;margin:10px 0 0}' +
-      '@media print{.rpt-sec,.plans,.plan{break-inside:avoid;page-break-inside:avoid}}' +
-      '@media(max-width:560px){.plans{flex-direction:column}}';
-    openDoc(shell('Roof Maintenance Plan — ' + (DATA.propName || DATA.propAddr || ''), inner, extra));
-  };
-
-  // ─────────────── SAVE TO REPAIR DATABASE ───────────────
-  window.saveRepairs = async function () {
-    const st = recalc();
-    if (!st) return;
-    if (!DATA.propertyId) { alert('This report is not linked to a property in the database, so the repairs cannot be saved.'); return; }
-    if (st.nU) { alert(st.nU + ' item(s) still have no decision. Mark each one Approve or Defer, then save.'); return; }
-    if (!confirm('Save to the repair database for ' + (DATA.propName || DATA.propAddr) + '?\n\n' +
-      st.nA + ' approved item(s) will be recorded as COMPLETED.\n' + st.nD + ' deferred item(s) will be recorded as NOT COMPLETE.')) return;
-    let key = '';
-    try { key = sessionStorage.getItem('altera-admin') || ''; } catch (e) {}
-    if (!key) { key = prompt('Enter the office password to save to the repair database:') || ''; }
-    if (!key) return;
-    const items = rows.map(tr => ({
-      item_no: parseInt(tr.dataset.n),
-      title: textOf(tr.querySelector('.rp-title')),
-      description: (function () { const o = document.querySelector('.rpt-obs[data-n="' + tr.dataset.n + '"]'); return o ? textOf(o.querySelectorAll('.rof-val')[0]) : ''; })(),
-      corrective: textOf(tr.querySelector('.rp-act')),
-      priority: textOf(tr.querySelector('.rp-pri')),
-      price: toNum(tr.querySelector('.rp-price-in').value),
-      status: decisionOf(tr) === 'approve' ? 'completed' : 'not_complete'
-    }));
-    try {
-      const res = await fetch(DATA.dataApi, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + DATA.anon, 'apikey': DATA.anon, 'x-admin-key': key },
-        body: JSON.stringify({ action: 'save_repairs', property_id: DATA.propertyId, report_num: DATA.reportNum, report_date: DATA.reportDate || null, items: items })
-      });
-      const out = await res.json();
-      if (res.status === 401) { try { sessionStorage.removeItem('altera-admin'); } catch (e) {} alert('That password was not accepted.'); return; }
-      if (!res.ok || !out.success) throw new Error(out.error || 'Save failed');
-      try { sessionStorage.setItem('altera-admin', key); } catch (e) {}
-      alert('Saved. ' + st.nA + ' completed and ' + st.nD + ' not complete are now on record for this property.');
-    } catch (e) {
-      alert('Could not save to the repair database.\n\n' + e.message);
-    }
-  };
-
-  // ── wire up ──
-  rows.forEach(tr => {
-    const pi = tr.querySelector('.rp-price-in');
-    pi.addEventListener('input', recalc);
-    pi.addEventListener('blur', function () { if (pi.value.trim() !== '') { pi.value = toNum(pi.value).toFixed(2); recalc(); } });
-    tr.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', recalc));
-  });
-  if ($('rp-gst')) $('rp-gst').addEventListener('input', recalc);
-  restore();
-  recalc();
-}
-
 function buildOfficeReportHTML() {
   syncSummaryFields();
   buildReport();
@@ -1675,14 +1315,17 @@ function buildOfficeReportHTML() {
   const title = `Altera Inspection Report — ${propName}`;
   const propAddr = [S.address, S.city, S.province, S.postal].filter(Boolean).join(', ');
 
-  const officeData = {
+  // Only what the office-side Proposal Builder actually needs — not the
+  // whole app state, not the technician's checklist/photos, and (by
+  // design) NOT the repair observations — those are priced separately in
+  // the Inspection Report above, never in the maintenance program.
+  const proposalData = {
     reportNum: S.reportNum, reportDate: S.reportDate, inspector: S.inspector,
     ownerName: S.ownerName, ownerCo: S.ownerCo, ownerEmail: S.ownerEmail, ownerPhone: S.ownerPhone,
-    propName: S.propName, propAddr: propAddr, propertyId: S.propertyId || null,
+    propName: S.propName, propAddr: propAddr,
     zoneLabels: ZONES.map(z => z.label),
-    dataApi: DATA_API_ENDPOINT, anon: SUPABASE_ANON_KEY,
   };
-  const dataJSON = JSON.stringify(officeData).replace(/</g, '\\u003c');
+  const dataJSON = JSON.stringify(proposalData).replace(/</g, '\\u003c');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -1690,7 +1333,7 @@ function buildOfficeReportHTML() {
 <meta charset="UTF-8">
 <title>${title}</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
-<style id="office-css">
+<style>
   *{box-sizing:border-box}
   body{margin:0;background:#eee;font-family:'DM Sans',sans-serif;color:#1a1a1a}
   .toolbar{position:sticky;top:0;z-index:50;background:#0F1A14;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -1701,7 +1344,6 @@ function buildOfficeReportHTML() {
   .rpt{background:#fff;color:#1a1a1a;border-radius:10px;overflow:hidden;font-family:'DM Sans',sans-serif;margin-bottom:24px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
   .rpt[contenteditable="true"]:focus{outline:2px solid #5AAA72;outline-offset:-2px}
   .rpt-hdr{background:#0F1A14;padding:26px 32px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
-  .rpt-logo-img{height:84px;width:auto;display:block}
   .rpt-logo{font-family:'DM Serif Display',serif;font-size:22px;color:#5AAA72;line-height:1}
   .rpt-logo small{font-family:'DM Sans',sans-serif;font-size:10px;color:#9BB8A3;font-weight:400;display:block;margin-top:3px;letter-spacing:.8px}
   .rpt-meta-right{text-align:right;font-size:12px;color:#9BB8A3}
@@ -1737,8 +1379,8 @@ function buildOfficeReportHTML() {
   .rof{font-size:13px}
   .rof-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:3px}
   .rof-val{color:#333;line-height:1.55}
-  .rpt-photos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;align-items:start}
-  .rpt-photos img{width:100%;height:auto;max-height:2.2in;object-fit:contain;background:#f4f4f4;border-radius:5px;border:1px solid #ddd;display:block}
+  .rpt-photos{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .rpt-photos img{width:76px;height:76px;object-fit:cover;border-radius:5px;border:1px solid #ddd}
   .boiler{font-size:13px;color:#444;line-height:1.65}
   .price-tbl{width:100%;border-collapse:collapse;font-size:13px}
   .price-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:8px 12px;text-align:left;border-bottom:1px solid #e0e0e0}
@@ -1772,94 +1414,156 @@ function buildOfficeReportHTML() {
     .rpt-sec{break-inside:auto;padding:16px 6px}
     .rpt-hdr{break-inside:avoid;page-break-inside:avoid;border-radius:6px}
     .rpt-h1,.rpt-h2{break-after:avoid;page-break-after:avoid}
-    .rpt-obs-hdr,.rpt-obs-grid,.rpt-info-grid,.rpt-map-wrap,.sig-block,.rpt-photos img{break-inside:avoid;page-break-inside:avoid}
-    .rpt-sec:has(.sig-block){break-inside:avoid;page-break-inside:avoid}
-    .rpt-obs-hdr,.rpt-obs-grid{break-after:avoid;page-break-after:avoid}
+    .rpt-obs,.rpt-info-grid,.rpt-map-wrap,.sig-block,.rpt-photos{break-inside:avoid;page-break-inside:avoid}
     .insp-tbl tr,.price-tbl tr{break-inside:avoid;page-break-inside:avoid}
     .insp-tbl thead,.price-tbl thead{display:table-header-group}
     .rpt-map-wrap img{max-height:7.5in}
     #prop-output{break-before:page;page-break-before:always}
   }
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .toolbar .btns{display:flex;gap:8px;flex-wrap:wrap}
-  .toolbar button.sec{background:transparent;color:#5AAA72;border:1px solid #5AAA72}
-  .toolbar button.sec:hover{background:rgba(90,170,114,.15)}
-  .rp-intro{font-size:12px;color:#666;margin:0 0 12px;line-height:1.6}
-  .rp-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#F7FAF8;border:1px dashed #B7D2C0;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#456}
-  .rp-controls input{border:1px solid #d5ddd8;border-radius:5px;padding:4px 6px;font:inherit}
-  .rp-controls button{background:#2D5A3D;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-weight:700;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
-  .rp-controls button:hover{background:#356b48}
-  .rp-status{font-weight:600;color:#2D5A3D}
-  .rp-tbl{width:100%;border-collapse:collapse;font-size:13px}
-  .rp-tbl th{background:#f5f5f5;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;padding:8px 8px;text-align:left;border-bottom:1px solid #e0e0e0}
-  .rp-tbl td{padding:11px 8px;border-bottom:1px solid #f0f0f0;vertical-align:top;color:#333}
-  .rp-dot{display:inline-flex;width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center}
-  .rp-title{font-weight:600;color:#1a1a1a;outline:none}
-  .rp-act{color:#555;font-size:12px;margin-top:2px;line-height:1.5;outline:none}
-  .rp-pri{font-size:12px;color:#555}
-  .rp-price{text-align:right;white-space:nowrap}
-  .rp-dollar{color:#888;margin-right:3px}
-  .rp-price-in{width:78px;text-align:right;border:1px solid #d5ddd8;border-radius:5px;padding:5px 7px;font:inherit;font-size:13px;color:#1a1a1a}
-  .rp-dec label{display:block;font-size:12px;color:#444;cursor:pointer;margin-bottom:4px;white-space:nowrap}
-  .rp-dec input{margin-right:6px;accent-color:#2D5A3D}
-  .rp-tbl tr.is-approve td{background:#F3FAF5}
-  .rp-tbl tr.is-defer td{background:#FAFAFA;color:#888}
-  .rp-ref{font-size:12px;color:#777;margin:12px 0 0}
-  @media print{
-    .rp-controls{display:none!important}
-    .rp-price-in{border:none;padding:0;width:auto;text-align:right;background:transparent}
-    .rp-tbl tr{break-inside:avoid;page-break-inside:avoid}
-    #repairs-rpt{margin-top:0;break-before:page;page-break-before:always}
-  }
 </style>
 </head>
 <body>
   <div class="toolbar">
-    <span>Click any text to edit it. Enter prices and mark each repair Approve or Defer below, then print or create the work order.</span>
-    <div class="btns">
-      <button onclick="window.print()">🖨 Print / Save as PDF</button>
-      <button class="sec" onclick="createWorkOrder()">📋 Work Order</button>
-      <button class="sec" onclick="document.getElementById('proposal-builder').scrollIntoView({behavior:'smooth'})">🛠 Maintenance Proposal</button>
-    </div>
+    <span>Click any text below to edit it directly. When you're done, use Print to save a client-ready PDF.</span>
+    <button onclick="window.print()">🖨 Print / Save as PDF</button>
   </div>
   <div class="page-wrap">
-    <div class="rpt" id="main-rpt" contenteditable="true" spellcheck="false">${reportContent}</div>
-    <div class="rpt" id="repairs-rpt">${buildRepairsHTML()}</div>
+    <div class="rpt" contenteditable="true" spellcheck="false">${reportContent}</div>
 
     <div class="builder no-print" id="proposal-builder">
-      <div class="builder-hdr">Maintenance Proposal</div>
-      <div class="builder-sub">Office use only. This creates a <strong>separate document</strong> (its own page and its own PDF) offering the recurring maintenance plan. It is never part of the inspection report. Enter the price <strong>per visit</strong> for each plan.</div>
+      <div class="builder-hdr">Maintenance Proposal Builder</div>
+      <div class="builder-sub">Office use only — this builds a <strong>separate, recurring maintenance program</strong> offer, not a quote for the repairs above (those are already priced in the Inspection Report). Set both pricing options so the client can choose, then generate. This panel won't print or show in the PDF.</div>
       <div class="builder-row" style="grid-template-columns:1fr 1fr">
-        <div class="builder-fg"><label>Annual Price ($ per visit, 1 visit/year)</label><input type="number" id="pb-annualPrice" value="" placeholder="e.g. 450" step="25" min="0"></div>
-        <div class="builder-fg"><label>Semi-Annual Price ($ per visit, 2 visits/year)</label><input type="number" id="pb-semiPrice" value="" placeholder="e.g. 375" step="25" min="0"></div>
+        <div class="builder-fg"><label>Annual Price ($ per visit, 1x/year)</label><input type="number" id="pb-annualPrice" value="" placeholder="e.g. 450" step="25" min="0"></div>
+        <div class="builder-fg"><label>Semi-Annual Price ($ per visit, 2x/year)</label><input type="number" id="pb-semiPrice" value="" placeholder="e.g. 375" step="25" min="0"></div>
       </div>
       <div class="scope-list">
-        <label class="scope-item"><input type="checkbox" id="pb-assessment" checked><span><strong>Roof check</strong> — foreman visual assessment</span></label>
-        <label class="scope-item"><input type="checkbox" id="pb-sealant" checked><span><strong>Sealant touch-ups</strong> — penetrations, flashings, parapet joints</span></label>
-        <label class="scope-item"><input type="checkbox" id="pb-debris" checked><span><strong>Debris removal</strong> — roof surface and drains</span></label>
-        <label class="scope-item"><input type="checkbox" id="pb-repairs" checked><span><strong>Small fixes on the spot</strong> — minor issues, most urgent first</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-assessment" checked><span><strong>Roof Condition Assessment</strong> — Visual inspection by roofing foreman</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-sealant" checked><span><strong>Sealant Maintenance</strong> — Pipe penetrations, storm collars, flashings, parapet joints</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-debris" checked><span><strong>Organic Debris Removal</strong> — Clear drain sumps and drainage pathways</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-repairs" checked><span><strong>Minor Preventative Repairs</strong> — Small issues caught during the visit, prioritized by threat level</span></label>
       </div>
       <div class="builder-row">
-        <div class="builder-fg"><label>Valid for (days)</label><input type="number" id="pb-validDays" value="30" min="1" max="365"></div>
+        <div class="builder-fg"><label>Proposal Valid (days)</label><input type="number" id="pb-validDays" value="30" min="1" max="365"></div>
         <div class="builder-fg"><label>GST Rate (%)</label><input type="number" id="pb-gstRate" value="5" min="0" max="20" step="0.5"></div>
       </div>
       <div class="builder-row" style="grid-template-columns:1fr 2fr">
         <div class="builder-fg"><label>Workmanship Guarantee (years)</label><input type="number" id="pb-guarYears" value="1" min="1" max="10" step="1"></div>
         <div class="builder-fg" style="align-self:end">
-          <label class="scope-item" style="margin:0"><input type="checkbox" id="pb-installation"><span>Includes installation work (e.g. sleeper curbs) — guaranteed for as long as the plan stays active</span></label>
+          <label class="scope-item" style="margin:0"><input type="checkbox" id="pb-installation"><span>Includes installation/modification work (e.g. sleeper curbs) — guaranteed for the full maintenance contract term instead</span></label>
         </div>
       </div>
       <div class="scope-list">
-        <label class="scope-item"><input type="checkbox" id="pb-guar" checked><span>Include the workmanship guarantee</span></label>
-        <label class="scope-item"><input type="checkbox" id="pb-excl"><span>Add the full Terms &amp; Conditions page (the short “Good to know” list is always included)</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-excl" checked><span>Include Exclusions &amp; Conditions</span></label>
+        <label class="scope-item"><input type="checkbox" id="pb-guar" checked><span>Include 1-Year Workmanship Guarantee</span></label>
       </div>
-      <button onclick="createProposal()">Create Maintenance Proposal →</button>
+      <button onclick="generateProposal()">Generate Report &amp; Proposal →</button>
     </div>
+
+    <div class="rpt" id="prop-output" contenteditable="true" spellcheck="false" style="display:none"></div>
   </div>
 
-<script id="__office_data" type="application/json">${dataJSON}<\/script>
+<script id="__proposal_data" type="application/json">${dataJSON}<\/script>
 <script>
-(${officeRuntime.toString()})();
+(function(){
+  const DATA = JSON.parse(document.getElementById('__proposal_data').textContent);
+  const PRI_LABELS = { immediate:'Immediate', urgent:'Urgent', maint:'Maintenance' };
+
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmt(n){ return '$' + parseFloat(n||0).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g,','); }
+  function fmtDate(d){
+    if (!d) return '';
+    const dt = new Date(d + 'T12:00:00');
+    return dt.toLocaleDateString('en-CA', { year:'numeric', month:'long', day:'numeric' });
+  }
+
+  window.generateProposal = function() {
+    const scopeChecked = {
+      assessment: document.getElementById('pb-assessment').checked,
+      sealant: document.getElementById('pb-sealant').checked,
+      debris: document.getElementById('pb-debris').checked,
+      repairs: document.getElementById('pb-repairs').checked,
+    };
+    const annualPrice = parseFloat(document.getElementById('pb-annualPrice').value || 0);
+    const semiPrice = parseFloat(document.getElementById('pb-semiPrice').value || 0);
+    const validDays = document.getElementById('pb-validDays').value || 30;
+    const gstRate = parseFloat(document.getElementById('pb-gstRate').value || 5);
+    const guarYears = parseInt(document.getElementById('pb-guarYears').value || 1);
+    const includesInstall = document.getElementById('pb-installation').checked;
+    const includeExcl = document.getElementById('pb-excl').checked;
+    const includeGuar = document.getElementById('pb-guar').checked;
+
+    const scopeItems = [];
+    if (scopeChecked.assessment) scopeItems.push({ title:'Roof Condition Assessment', body:'A roofing foreman will perform a visual condition assessment of accessible roof areas in accordance with our inspection checklist to identify visible deficiencies or developing concerns.' });
+    if (scopeChecked.sealant) scopeItems.push({ title:'Sealant Maintenance', body:'Minor sealant maintenance will be completed where required to maintain watertight seals at common leak points including pipe penetrations, storm collars, gum lip flashings, and parapet metal joints.' });
+    if (scopeChecked.debris) scopeItems.push({ title:'Organic Debris Removal', body:'Technicians will collect, bag, and remove loose organic debris from the roof surface, prioritizing the clearing of drain sumps and drainage pathways to maintain proper water flow.' });
+    if (scopeChecked.repairs) scopeItems.push({ title:'Minor Preventative Repairs', body:'Where small issues are caught during a scheduled maintenance visit, minor preventative work may be performed on the spot and prioritized based on threat level. This is separate from any repairs already identified in a prior roof inspection, which are quoted and billed independently.' });
+
+    const annualGst = annualPrice * (gstRate/100);
+    const annualTotal = annualPrice + annualGst;
+    const semiGst = semiPrice * (gstRate/100);
+    const semiTotal = semiPrice + semiGst;
+    const areasList = (DATA.zoneLabels||[]).map(l => '<li>'+esc(l)+'</li>').join('');
+
+    const exclusions = [
+      ['Weather Dependency','All work is weather dependent. Scheduling may be adjusted to ensure safe and proper execution.'],
+      ['Roof Access','Safe, unobstructed, and efficient roof access must be provided by others.'],
+      ['Scope Limitations','Work performed under this program is preventative maintenance in nature. Structural deficiencies, full system failures, decking replacement, and any repairs already identified in a prior roof inspection are excluded and billed separately.'],
+      ['Leak Response & Permanent Repairs','Where water infiltration or significant deficiencies are identified during a maintenance visit, temporary repairs will be performed as part of this scope. Permanent repairs are excluded and will be quoted separately via written proposal.'],
+      ['Pre-Existing Conditions','Issues identified during a maintenance visit that fall outside the agreed scope will be documented in the photo report and quoted separately. No additional work will be performed without written authorization.'],
+      ['Repair Quantities','Any work required beyond the outlined maintenance scope will be documented via written change order prior to proceeding.'],
+      ['Interior Protection & Repairs','Protection of interior finishes and any interior repairs resulting from pre-existing leaks or conditions are excluded.'],
+      ['Hazardous Materials','Identification, testing, handling, or abatement of asbestos, mold, or other hazardous materials is excluded.'],
+      ['Permits & Inspections','Permits, inspections, engineering, testing, or third-party fees are excluded unless specifically listed.'],
+      ['Third-Party Assessment','Observations and photo reports provided by our team are for maintenance documentation purposes only and do not constitute an engineering or structural assessment.'],
+      ['Material Cost Adjustments','This proposal does not include future cost increases due to tariffs, epidemics, import duties, trade policy changes, or related market conditions. Any such increases will be documented via written change order and added to the program price.'],
+    ];
+
+    const guarText = 'Altera Roof Services Ltd. stands behind the quality of our work. All labor performed under this program is guaranteed for a period of '+guarYears+' year'+(guarYears>1?'s':'')+' from the date of completion. This guarantee covers defects in workmanship directly related to the scope of work outlined above and does not cover damage resulting from extreme weather events, third-party actions, or pre-existing conditions outside of our scope.'
+      + (includesInstall ? ' Where this project includes installation or modification work (e.g. sleeper curbs or similar), that specific work is instead guaranteed for the full duration of the maintenance contract term signed by the client, for as long as the maintenance program remains active.' : '');
+
+    const html = ''
+      + '<div class="rpt-hdr"><div><div class="rpt-logo">ALTERA<small>ROOF SERVICES LTD.</small></div></div>'
+      + '<div class="rpt-meta-right"><div style="font-size:16px;font-family:\\'DM Serif Display\\',serif;color:#5AAA72;margin-bottom:4px">PREVENTATIVE MAINTENANCE PROPOSAL</div>'
+      + '<div>Proposal #: '+esc(DATA.reportNum||'—')+'</div><div>Date: '+fmtDate(DATA.reportDate)+'</div></div></div>'
+      + '<div class="rpt-sec"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'
+      + '<td style="width:50%;vertical-align:top;padding-right:20px"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px">Prepared By</div>'
+      + '<div style="color:#1a1a1a;font-weight:600">'+esc(DATA.inspector||'Altera Roof Services')+'</div><div style="color:#555">Altera Roof Services Ltd.</div></td>'
+      + '<td style="width:50%;vertical-align:top"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px">Prepared For</div>'
+      + (DATA.ownerName?'<div style="color:#1a1a1a;font-weight:600">'+esc(DATA.ownerName)+'</div>':'')
+      + (DATA.ownerCo?'<div style="color:#555">'+esc(DATA.ownerCo)+'</div>':'')
+      + (DATA.propName?'<div style="color:#555">'+esc(DATA.propName)+'</div>':'')
+      + (DATA.propAddr?'<div style="color:#555">'+esc(DATA.propAddr)+'</div>':'')
+      + (DATA.ownerEmail?'<div style="color:#555">'+esc(DATA.ownerEmail)+'</div>':'')
+      + (DATA.ownerPhone?'<div style="color:#555">'+esc(DATA.ownerPhone)+'</div>':'')
+      + '</td></tr></table></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Why Maintenance Matters</div><p class="boiler">A well-maintained roof is one of the most cost-effective investments a building owner can make. Routine maintenance prevents minor issues from escalating into major structural failures, extends the service life of your existing roof system, and helps protect the interior of your building from water damage. At Altera Roof Services, our maintenance programs are designed to be proactive, not reactive — catching problems early, documenting conditions over time, and keeping your roof performing at its best season after season. This is especially valuable where a roof has gone without a consistent maintenance program in the past, or where prior upkeep fell short.</p></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Service Overview</div><p class="boiler">This proposal offers an ongoing <strong>Preventative Roof Maintenance Program</strong>, available as either an Annual or Semi-Annual visit schedule — pricing for both is provided below so you can choose what fits best. This program is separate from — and does not include — any repairs already identified in a prior roof inspection report; those are quoted and scheduled independently. Think of this program as the ongoing care that helps prevent the kind of deferred maintenance that leads to costly repairs down the road.</p></div>'
+      + (scopeItems.length ? '<div class="rpt-sec"><div class="rpt-h2">Scope of Maintenance Service</div>'+scopeItems.map(function(item){return '<div style="margin-bottom:14px"><div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:4px">'+item.title+'</div><p class="boiler">'+item.body+'</p></div>';}).join('')+'</div>' : '')
+      + '<div class="rpt-sec"><div class="rpt-h2">Photo Documentation &amp; Reporting</div><p class="boiler">Following each maintenance visit, a <strong>photo report</strong> will be provided including:</p><ul style="margin-top:10px;padding-left:20px;font-size:13px;color:#444;line-height:2"><li>Overall photos of each roof section</li><li>Before and after photos of maintenance work performed</li><li>Photographs of any new deficiencies requiring targeted repairs or further investigation</li></ul></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Areas Evaluated During Each Visit</div><ul style="padding-left:20px;font-size:13px;color:#444;line-height:2">'+areasList+'</ul></div>'
+      + '<div class="rpt-sec"><div class="rpt-h2">Choose Your Program</div><p style="font-size:12px;color:#888;margin-bottom:14px;font-style:italic">Both options include the full scope above. Prices are per visit. This proposal is valid for '+validDays+' days.</p>'
+      + '<table class="price-tbl"><thead><tr><th></th><th>Annual (1 visit/year)</th><th>Semi-Annual (2 visits/year)</th></tr></thead><tbody>'
+      + '<tr><td>Price per Visit</td><td>'+fmt(annualPrice)+'</td><td>'+fmt(semiPrice)+'</td></tr>'
+      + '<tr><td>GST ('+gstRate+'%)</td><td>'+fmt(annualGst)+'</td><td>'+fmt(semiGst)+'</td></tr>'
+      + '<tr class="tot"><td><strong>Total per Visit</strong></td><td><strong>'+fmt(annualTotal)+'</strong></td><td><strong>'+fmt(semiTotal)+'</strong></td></tr>'
+      + '</tbody></table>'
+      + '<table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:13px"><tr>'
+      + '<td style="width:50%;padding-right:10px"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #999;border-radius:3px;vertical-align:middle;margin-right:8px"></span>I choose the <strong>Annual</strong> plan</td>'
+      + '<td style="width:50%"><span style="display:inline-block;width:16px;height:16px;border:1.5px solid #999;border-radius:3px;vertical-align:middle;margin-right:8px"></span>I choose the <strong>Semi-Annual</strong> plan</td>'
+      + '</tr></table>'
+      + '<p style="font-size:12px;color:#888;margin-top:12px;font-style:italic">Does not include repairs identified in any existing roof inspection report — those are priced separately.</p></div>'
+      + (includeExcl ? '<div class="rpt-sec"><div class="rpt-h2">Exclusions &amp; Conditions</div><ul class="excl-list">'+exclusions.map(function(e){return '<li><span><strong>'+e[0]+':</strong> '+e[1]+'</span></li>';}).join('')+'</ul></div>' : '')
+      + (includeGuar ? '<div class="rpt-sec"><div class="rpt-h2">Workmanship Guarantee</div><p class="boiler">'+guarText+'</p></div>' : '')
+      + '<div class="rpt-sec"><div class="rpt-h2">Work Approval</div><p class="boiler">By signing below, the client authorizes Altera Roof Services Ltd. to enroll this property in the Preventative Maintenance Program at the plan selected above (including GST). This approval is valid for '+validDays+' days from the proposal date above.</p><div class="sig-block"><div><div class="sig-line">Signature</div><div class="sig-line" style="margin-top:12px">Printed Name</div></div><div><div class="sig-line">Date</div><div class="sig-line" style="margin-top:12px">PO #</div></div></div></div>';
+
+    const out = document.getElementById('prop-output');
+    out.innerHTML = html;
+    out.style.display = 'block';
+    document.getElementById('proposal-builder').style.display = 'none';
+    out.scrollIntoView({ behavior:'smooth', block:'start' });
+  };
+})();
 <\/script>
 </body>
 </html>`;
@@ -1869,125 +1573,9 @@ function buildOfficeReportHTML() {
 // SUBMIT TO OFFICE (SharePoint via Supabase Edge Function)
 // ─────────────────────────────────────────────
 const SUBMIT_ENDPOINT = "https://iskbcuiljprhbyibyxlu.supabase.co/functions/v1/submit-inspection";
-const DATA_API_ENDPOINT = "https://iskbcuiljprhbyibyxlu.supabase.co/functions/v1/data-api";
 const SUPABASE_ANON_KEY = "sb_publishable_UvBiek468bAfhRDp4F5E_Q_rVgQKoyi";
 // Restricted to the Maps Static API only — see the Google Cloud setup steps.
 const GOOGLE_MAPS_API_KEY = "AIzaSyD9eMwniubucJ8hv1uFodheIDGyGWN8FY8";
-
-// ─────────────────────────────────────────────
-// PROPERTY HISTORY (list existing properties, view past inspections)
-// ─────────────────────────────────────────────
-let propertiesCache = [];
-
-async function callDataApi(action, extra) {
-  const res = await fetch(DATA_API_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-      'apikey': SUPABASE_ANON_KEY
-    },
-    body: JSON.stringify(Object.assign({ action }, extra || {}))
-  });
-  const data = await res.json();
-  if (!res.ok || !data.success) throw new Error(data.error || 'Request failed');
-  return data;
-}
-
-async function loadPropertiesList() {
-  const select = document.getElementById('f-propertyPicker');
-  if (!select) return;
-  try {
-    const data = await callDataApi('list_properties');
-    propertiesCache = data.properties || [];
-    select.innerHTML = '<option value="">+ New Property (not listed below)</option>' +
-      propertiesCache.map(p => `<option value="${p.id}">${esc(p.name || p.address)}${p.name ? ' — ' + esc(p.address) : ''}</option>`).join('');
-    // If resuming a saved draft that already had a property selected,
-    // reflect that in the dropdown and reveal the history button.
-    if (S.propertyId && propertiesCache.some(p => p.id === S.propertyId)) {
-      select.value = S.propertyId;
-      const historyBox = document.getElementById('property-history-box');
-      if (historyBox) historyBox.style.display = 'block';
-    }
-  } catch (e) {
-    console.error('Could not load properties list:', e);
-    // Fails silently — the dropdown just stays on "+ New Property" and
-    // technicians can still fill everything in manually, same as before
-    // this feature existed. Never block the actual inspection over this.
-  }
-}
-
-function onPropertyPicked() {
-  const select = document.getElementById('f-propertyPicker');
-  const id = select.value;
-  const historyBox = document.getElementById('property-history-box');
-  if (!id) {
-    S.propertyId = null;
-    if (historyBox) historyBox.style.display = 'none';
-    return;
-  }
-  const prop = propertiesCache.find(p => p.id === id);
-  if (!prop) return;
-  S.propertyId = prop.id;
-  S.propName = prop.name || '';
-  S.address = prop.address || '';
-  S.city = prop.city || '';
-  S.province = prop.province || S.province;
-  S.postal = prop.postal || '';
-  S.propType = prop.prop_type || '';
-  ['f-propName','f-address','f-city','f-province','f-postal','f-propType'].forEach(id2 => {
-    const el = document.getElementById(id2);
-    if (el) el.value = S[FIELD_MAP[id2]] || '';
-  });
-  save();
-  if (historyBox) historyBox.style.display = 'block';
-}
-
-async function viewPropertyHistory() {
-  if (!S.propertyId) return;
-  const modal = document.getElementById('history-modal');
-  const body = document.getElementById('history-modal-body');
-  modal.style.display = 'flex';
-  body.innerHTML = 'Loading...';
-  try {
-    const [hist, rep] = await Promise.all([
-      callDataApi('property_history', { property_id: S.propertyId }),
-      callDataApi('property_repairs', { property_id: S.propertyId }).catch(() => ({ repairs: [], failed: true }))
-    ]);
-    const inspections = hist.inspections || [];
-    const repairs = rep.repairs || [];
-
-    // Repair record: outstanding (not complete) first, then completed.
-    const item = r => `<div style="padding:8px 0;border-bottom:1px solid var(--bdr)">
-        <div style="font-weight:600;color:var(--t1)">${esc(r.title || 'Item')}</div>
-        <div style="color:var(--t2);margin-top:2px">${esc(r.corrective || '')}</div>
-        <div style="color:var(--t3);font-size:11px;margin-top:3px">${esc(r.priority || '')}${r.priority ? ' · ' : ''}${esc(r.report_num || '')}${r.report_date ? ' · ' + esc(r.report_date) : ''}</div>
-      </div>`;
-    const open = repairs.filter(r => r.status === 'not_complete');
-    const done = repairs.filter(r => r.status === 'completed');
-    let html = '';
-    if (repairs.length) {
-      html += `<div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#FF9800;margin-bottom:4px">Not complete (${open.length})</div>`
-        + (open.length ? open.map(item).join('') : '<div style="color:var(--t3);padding:6px 0">None outstanding.</div>')
-        + `<div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--g3);margin:16px 0 4px">Completed (${done.length})</div>`
-        + (done.length ? done.map(item).join('') : '<div style="color:var(--t3);padding:6px 0">None yet.</div>');
-      html += '<div style="height:1px;background:var(--bdr);margin:18px 0 12px"></div>';
-    }
-    html += `<div style="font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t3);margin-bottom:4px">Past reports</div>`;
-    html += inspections.length ? inspections.map(i => `
-      <div style="padding:12px 0;border-bottom:1px solid var(--bdr)">
-        <div style="font-weight:600;color:var(--t1)">${esc(i.report_num || 'Report')}</div>
-        <div style="color:var(--t3);font-size:12px;margin:3px 0">${esc(i.report_date || '')} ${i.technician_name ? '· ' + esc(i.technician_name) : ''} ${i.overall_condition ? '· ' + esc(i.overall_condition) : ''}</div>
-        ${i.web_url ? `<a href="${esc(i.web_url)}" target="_blank" style="color:var(--g3);font-size:12px">Open report →</a>` : ''}
-      </div>`).join('') : '<div style="color:var(--t3)">No past inspections found for this property yet.</div>';
-    body.innerHTML = html;
-  } catch (e) {
-    body.innerHTML = '<div style="color:#F44336">Could not load history: ' + esc(e.message) + '</div>';
-  }
-}
-function closeHistoryModal() {
-  document.getElementById('history-modal').style.display = 'none';
-}
 
 // ─────────────────────────────────────────────
 // AUTO-FILL OVERHEAD MAP FROM PROPERTY ADDRESS
@@ -2118,41 +1706,6 @@ async function autoFillMap() {
   }
 }
 
-// Keeps pins pointing at the same real-world spot on the roof even after
-// the map is zoomed, panned, or recentered — without this, a pin's (x,y)
-// is just a raw percentage of the image frame, so swapping in a new
-// satellite photo (different zoom/area) leaves old pins pointing at the
-// wrong place on the new photo, even though nothing about the pin itself
-// changed. This converts each pin to its real lat/lng using the OLD map
-// framing, then re-derives its (x,y) position on the NEW framing.
-function reprojectPins(oldLat, oldLng, oldZoom, newLat, newLng, newZoom) {
-  if (oldLat == null || oldLng == null || !oldZoom) return;
-  const LOGICAL_SIZE = 640;
-  const metersPerPixel = (lat, zoom) => 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, zoom);
-
-  S.observations.forEach(obs => {
-    if (!Array.isArray(obs.pins)) return;
-    obs.pins = obs.pins.map(p => {
-      // pixel offset from the OLD center
-      const pxOld = (p.x - 0.5) * LOGICAL_SIZE;
-      const pyOld = (p.y - 0.5) * LOGICAL_SIZE;
-      const mppOld = metersPerPixel(oldLat, oldZoom);
-      const offsetMetersX = pxOld * mppOld;
-      const offsetMetersY = pyOld * mppOld;
-      // convert to an actual lat/lng for this pin
-      const pinLat = oldLat - (offsetMetersY / 111320); // image Y grows downward = southward
-      const pinLng = oldLng + (offsetMetersX / (111320 * Math.cos(oldLat * Math.PI / 180)));
-      // re-derive pixel offset from the NEW center, then back to a percentage
-      const mppNew = metersPerPixel(newLat, newZoom);
-      const offsetMetersXNew = (pinLng - newLng) * 111320 * Math.cos(newLat * Math.PI / 180);
-      const offsetMetersYNew = (pinLat - newLat) * 111320;
-      const pxNew = offsetMetersXNew / mppNew;
-      const pyNew = -offsetMetersYNew / mppNew;
-      return { x: 0.5 + pxNew / LOGICAL_SIZE, y: 0.5 + pyNew / LOGICAL_SIZE };
-    });
-  });
-}
-
 async function adjustMapZoom(delta) {
   if (S.mapLat == null || S.mapLng == null) return;
   if (!S.mapZoom) S.mapZoom = 20;
@@ -2162,12 +1715,10 @@ async function adjustMapZoom(delta) {
     // since the person is deliberately trying to zoom in); "− Wider" always
     // succeeds since going wider only ever has more imagery available.
     const dataUrl = await loadMapImage(target, S.mapLat, S.mapLng);
-    reprojectPins(S.mapLat, S.mapLng, S.mapZoom, S.mapLat, S.mapLng, target);
     S.mapZoom = target;
     S.overheadImage = dataUrl;
     save();
     showMap();
-    renderPins();
   } catch (e) {
     if (e.code === 'NO_IMAGERY_AT_ZOOM') {
       alert('No satellite imagery available that close for this location. Try "− Wider" instead.');
@@ -2196,13 +1747,11 @@ async function panMap(direction) {
 
   try {
     const dataUrl = await loadMapImage(zoom, newLat, newLng);
-    reprojectPins(S.mapLat, S.mapLng, zoom, newLat, newLng, zoom);
     S.mapLat = newLat;
     S.mapLng = newLng;
     S.overheadImage = dataUrl;
     save();
     showMap();
-    renderPins();
   } catch (e) {
     alert('Could not load imagery in that direction — you may be at the edge of available coverage.');
   }
@@ -2212,13 +1761,11 @@ async function recenterMap() {
   if (S.mapOrigLat == null || S.mapOrigLng == null) return;
   try {
     const dataUrl = await loadMapImage(S.mapZoom || 20, S.mapOrigLat, S.mapOrigLng);
-    reprojectPins(S.mapLat, S.mapLng, S.mapZoom || 20, S.mapOrigLat, S.mapOrigLng, S.mapZoom || 20);
     S.mapLat = S.mapOrigLat;
     S.mapLng = S.mapOrigLng;
     S.overheadImage = dataUrl;
     save();
     showMap();
-    renderPins();
   } catch (e) {
     alert('Could not reload the original position: ' + e.message);
   }
@@ -2235,23 +1782,6 @@ async function submitToOffice() {
   btn.disabled = true;
   btn.textContent = '⏳ Sending...';
   try {
-    // If this is a brand-new property (not picked from the dropdown),
-    // register it now so it shows up for future inspections at this
-    // address. Best-effort — a failure here shouldn't block the actual
-    // report from going out, since that's what matters most today.
-    if (!S.propertyId) {
-      try {
-        const propData = await callDataApi('add_property', {
-          name: S.propName, address: S.address, city: S.city,
-          province: S.province, postal: S.postal, prop_type: S.propType
-        });
-        if (propData.property && propData.property.id) {
-          S.propertyId = propData.property.id;
-        }
-      } catch (e) {
-        console.error('Could not register property (non-fatal):', e);
-      }
-    }
     // Build the clean, standalone client-facing report HTML — a separate,
     // one-time snapshot, not the live editable app — and send that
     // (alongside a little metadata for job history) instead of raw form
@@ -2300,7 +1830,6 @@ if ('serviceWorker' in navigator) {
 // INIT
 // ─────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
-  const bl=document.getElementById('brand-logo'); if(bl) bl.src=ALTERA_LOGO;
   // Load saved state if it exists
   if (window.__SAVED__) { Object.assign(S, window.__SAVED__); obsCounter = S.observations.length ? Math.max(0,...S.observations.map(o=>o._n||0)) : 0; }
   else load();
@@ -2314,7 +1843,6 @@ window.addEventListener('DOMContentLoaded', () => {
   buildInspUI();
   bindFields();
   renderRoofTypeChips();
-  loadPropertiesList();
 
   // Restore overall condition
   if (S.overallCond) {
@@ -2336,6 +1864,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // Render observations
   renderObs();
   updateObsStats();
+  updatePriceSummary();
 });
 </script>
 </body>

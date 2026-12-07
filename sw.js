@@ -3,7 +3,7 @@
 // even with a weak signal on a roof. Data submission still needs a
 // connection (it uploads to SharePoint), but filling out the form does not.
 
-const CACHE_NAME = 'altera-inspection-v1';
+const CACHE_NAME = 'altera-inspection-v3';
 const APP_SHELL = [
   './index.html',
   './manifest.json',
@@ -28,21 +28,21 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Network-first for the submit endpoint and any API calls — never serve those from cache.
+  // Only cache our own GET requests. API calls (POST, Supabase) are never touched.
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
 
+  // Network-first: always try for the newest version, fall back to the cache
+  // only when there is no signal (e.g. on a roof).
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
   );
 });
