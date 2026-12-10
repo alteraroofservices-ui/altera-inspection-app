@@ -114,6 +114,16 @@ select option{background:#1C2E22}
 .b-maint{background:rgba(120,144,156,.2);color:#90A4AE}
 .obs-body{padding:16px}
 .obs-top-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.pri-hint{font-size:11px;color:var(--t3);margin-top:7px;line-height:1.4}
+.mini-wrap{margin-bottom:14px}
+.mini-label{font-size:12px;color:var(--t2);margin-bottom:6px}
+.mini-label b{color:var(--g3)}
+.mini-map{position:relative;display:block;width:100%;max-width:440px;border-radius:8px;overflow:hidden;border:1px solid var(--bdr);cursor:crosshair;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.mini-map img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.mini-map .mini-pin{position:absolute;transform:translate(-50%,-100%);z-index:10;cursor:pointer;padding:6px 6px 0}
+.mini-map .mini-pin .pin-bubble{width:24px;height:24px;font-size:9px}
+.mini-sub{font-size:11px;color:var(--t3);margin-top:5px}
+.mini-empty{font-size:12px;color:var(--t3);background:var(--bg3);border:1px dashed var(--bdr);border-radius:8px;padding:12px 14px}
 .pin-btn{display:flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;border:1px solid var(--g1);background:var(--bg2);color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
 .pin-btn:hover,.pin-btn.pinned{border-color:var(--g3);color:var(--g3)}
 .pin-btn.pinned{background:rgba(45,90,61,.2)}
@@ -140,9 +150,9 @@ select option{background:#1C2E22}
 #add-obs-btn:hover{border-color:var(--g3);background:rgba(45,90,61,.18)}
 /* OBS STATS */
 .obs-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.ostat{flex:1;min-width:90px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;text-align:center}
+.ostat{flex:1;min-width:70px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;text-align:center}
 .ostat-n{font-family:'DM Serif Display',serif;font-size:22px;color:var(--t1)}
-.ostat-l{font-size:10px;color:var(--t3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+.ostat-l{font-size:9.5px;white-space:nowrap;color:var(--t3);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-top:2px}
 /* SCOPE CHECKBOXES */
 .scope-list{display:flex;flex-direction:column;gap:8px}
 .scope-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg);border:1px solid var(--bdr);border-radius:7px;cursor:pointer}
@@ -215,6 +225,14 @@ select option{background:#1C2E22}
 .rpt-obs-title{font-weight:600;font-size:14px;color:#1a1a1a;flex:1}
 .rpt-pb{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
 .rpt-obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.rpt-obs-row{display:flex;gap:16px;align-items:flex-start}
+.rpt-obs-row>.rpt-obs-grid{flex:1;min-width:0}
+.rpt-obs-grid.stack{grid-template-columns:1fr}
+.rpt-minimap{position:relative;width:2.5in;max-width:42%;flex:none;border:1px solid #ddd;border-radius:5px;background:#f4f4f4}
+.rpt-minimap img{width:100%;height:auto;display:block;border-radius:4px}
+.rpt-minipin{position:absolute;transform:translate(-50%,-100%);z-index:5}
+.rpt-minipin .rpt-pin-b{width:20px;height:20px;font-size:9px}
+@media(max-width:580px){.rpt-obs-row{flex-direction:column}.rpt-minimap{max-width:100%}}
 @media(max-width:580px){.rpt-obs-grid,.rpt-info-grid{grid-template-columns:1fr}}
 .rof{font-size:13px}
 .rof-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:3px}
@@ -472,7 +490,7 @@ select option{background:#1C2E22}
 <!-- ═══════════ STEP 4: OBSERVATIONS ═══════════ -->
 <div class="step-panel" id="step4">
   <div class="sec-title">Observations &amp; Deficiencies</div>
-  <div class="sec-sub">Upload an overhead view of the roof, then add each observation with a pin location.</div>
+  <div class="sec-sub">Upload an overhead view of the roof, then add each observation. Each one has its own small roof map to tap and place its pin.</div>
 
   <!-- Overhead map area -->
   <div id="map-area">
@@ -540,6 +558,19 @@ select option{background:#1C2E22}
       <div class="oc-btn" data-c="fair" onclick="setOverall(this)">Fair</div>
       <div class="oc-btn" data-c="poor" onclick="setOverall(this)">Poor</div>
       <div class="oc-btn" data-c="critical" onclick="setOverall(this)">Critical</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">Assessment &amp; Outlook</div>
+    <div class="frow">
+      <div class="fg"><label>Est. Remaining Service Life</label><select id="f-lifeRange"><option value="">Select…</option><option>Less than 2 years</option><option>2–5 years</option><option>5–10 years</option><option>10–15 years</option><option>15+ years</option></select></div>
+      <div class="fg"><label>Recommended Action</label><select id="f-recAction"><option value="">Select…</option><option>Maintain</option><option>Repair</option><option>Recover (overlay)</option><option>Replace</option></select></div>
+    </div>
+    <div class="frow c1">
+      <div class="fg"><label>Next Inspection</label><select id="f-nextInspect"><option value="">Select…</option><option>In 6 months</option><option>In 12 months</option><option>After the next major storm</option></select></div>
+    </div>
+    <div class="frow c1">
+      <div class="fg"><label>Limitations / Areas Not Accessed</label><textarea id="f-limitations" rows="2" placeholder="e.g. North slope under snow; upper roof not accessible. Leave blank if none."></textarea></div>
     </div>
   </div>
   <div class="card">
@@ -640,7 +671,14 @@ const ZONES = [
 ];
 
 const PRI_COLORS = { immediate:'#F44336', urgent:'#FF9800', maint:'#78909C' };
-const PRI_LABELS = { immediate:'Immediate', urgent:'Urgent', maint:'Maintenance' };
+// Internal keys stay 'immediate' / 'urgent' / 'maint' so saved reports and the repair database keep working;
+// only the wording the reader sees changes.
+const PRI_LABELS = { immediate:'Immediate', urgent:'Near-Term', maint:'Plan Ahead' };
+const PRI_GUIDE = {
+  immediate:'Repair now. Active or imminent water entry, or a safety risk.',
+  urgent:'Repair within 12 months. Not leaking yet, but will get worse if left.',
+  maint:'No action needed now. Budget for next year and re-check at the next inspection.'
+};
 const COND_COLORS = { good:'#4CAF50', fair:'#FF9800', poor:'#F44336', na:'#90A4AE' };
 const COND_LABELS = { good:'Good', fair:'Fair', poor:'Poor', na:'N/A' };
 const ATTACHMENT_LABELS = { 'protected-membrane':'Protected Membrane Assembly', 'adhesive':'Adhesive Attached', 'mechanical':'Mechanically Attached', 'partial':'Partially Attached System' };
@@ -766,6 +804,7 @@ const FIELD_MAP = {
   'f-mfr':'mfr','f-lastService':'lastService','f-warranty':'warranty','f-warrantyExp':'warrantyExp',
   'f-repairHistory':'repairHistory','f-weather':'weather','f-temp':'temp',
   'f-summary':'summary','f-scope':'scope','f-replacementValue':'replacementValue',
+  'f-lifeRange':'lifeRange','f-recAction':'recAction','f-nextInspect':'nextInspect','f-limitations':'limitations',
 };
 function bindFields() {
   Object.entries(FIELD_MAP).forEach(([id, key]) => {
@@ -850,6 +889,8 @@ function showMap() {
   const zc = document.getElementById('map-zoom-controls');
   if (zc) zc.style.display = S.mapZoom ? 'flex' : 'none';
   renderPins();
+  renderObs();
+  makeThumb();
 }
 function onMapClick(e) {
   if (activePinId === null) return;
@@ -975,7 +1016,73 @@ function setPri(obsId, val, btn) {
   // update dot
   const dot = document.querySelector(`[data-obs-dot="${obsId}"]`);
   if (dot) dot.style.background = PRI_COLORS[val] || '#5AAA72';
+  const hint = document.getElementById('hint-' + obsId);
+  if (hint) hint.textContent = PRI_GUIDE[val] || '';
   renderPins();
+  refreshMinis();
+}
+// ── Small per-observation roof map ────────────────────────────────
+// Technicians tap the mini map right inside the observation to drop a pin;
+// the pin is stored on the observation exactly like before, so the large
+// map at the top (and the report) pick it up automatically.
+let _miniSrcKey = null, _miniSrcUrl = null;
+function miniSrc() {
+  // one blob URL shared by every mini map, so the big image isn't copied into each card
+  if (_miniSrcKey === S.overheadImage && _miniSrcUrl) return _miniSrcUrl;
+  try {
+    const m = /^data:([^;]+);base64,(.*)$/.exec(S.overheadImage);
+    if (!m) return S.overheadImage;
+    const bin = atob(m[2]); const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    if (_miniSrcUrl) URL.revokeObjectURL(_miniSrcUrl);
+    _miniSrcUrl = URL.createObjectURL(new Blob([u8], { type: m[1] }));
+    _miniSrcKey = S.overheadImage;
+    return _miniSrcUrl;
+  } catch (e) { return S.overheadImage; }
+}
+function miniMapHTML(obs, i) {
+  if (!S.overheadImage) {
+    return '<div class="mini-empty">📍 Add the overhead roof image at the top of this step, and a small map will appear here to place this observation\'s pin.</div>';
+  }
+  const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
+  const own = Array.isArray(obs.pins) ? obs.pins : [];
+  const mine = own.map((p, pi) =>
+    `<div class="mini-pin" style="left:${p.x * 100}%;top:${p.y * 100}%" onclick="removeMiniPin(event,'${obs.id}',${pi})"><div class="pin-bubble" style="background:${color}"><span>${i + 1}</span></div></div>`).join('');
+  return `<div class="mini-label">Tap the roof map to place <b>#${i + 1}</b>. Tap a pin to remove it.</div>
+    <div class="mini-map" onclick="onMiniClick(event,'${obs.id}')"><img src="${miniSrc()}" alt="Roof map" draggable="false">${mine}</div>
+    <div class="mini-sub">${own.length ? own.length + ' pin' + (own.length > 1 ? 's' : '') + ' placed for this observation.' : 'No pin placed yet.'}</div>`;
+}
+function refreshMinis() {
+  S.observations.forEach((obs, i) => {
+    const el = document.getElementById('mini-' + obs.id);
+    if (el) el.innerHTML = miniMapHTML(obs, i);
+  });
+}
+function refreshPinUI(obs) {
+  save(); renderPins(); refreshMinis();
+  // keep the "N pins placed" badge and Clear button in step without redrawing the whole form
+  const card = document.getElementById('card-' + obs.id);
+  if (!card) return;
+  const n = Array.isArray(obs.pins) ? obs.pins.length : 0;
+  const clr = card.querySelector('.obs-clear-pins');
+  if (clr) clr.style.visibility = n ? 'visible' : 'hidden';
+}
+function onMiniClick(e, obsId) {
+  const obs = S.observations.find(o => o.id === obsId);
+  if (!obs) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+  if (!Array.isArray(obs.pins)) obs.pins = [];
+  obs.pins.push({ x, y });
+  refreshPinUI(obs);
+}
+function removeMiniPin(e, obsId, idx) {
+  e.stopPropagation();
+  const obs = S.observations.find(o => o.id === obsId);
+  if (!obs || !Array.isArray(obs.pins)) return;
+  obs.pins.splice(idx, 1);
+  refreshPinUI(obs);
 }
 function renderObs() {
   const list = document.getElementById('obs-list');
@@ -988,8 +1095,6 @@ function renderObs() {
     const color = obs.priority ? PRI_COLORS[obs.priority] : '#5AAA72';
     const priLabel = obs.priority ? PRI_LABELS[obs.priority] : '';
     const pinCount = Array.isArray(obs.pins) ? obs.pins.length : 0;
-    const pinStatus = pinCount > 0 ? `📍 ${pinCount} Pin${pinCount>1?'s':''} Placed` : '📍 Add Pin(s)';
-    const pinClass = pinCount > 0 ? 'pin-btn pinned' : 'pin-btn';
     const photos = obs.photos.map((p, pi) => `
       <div class="pt-wrap">
         <img class="pt-img" src="${p}" alt="Photo ${pi+1}">
@@ -1003,10 +1108,10 @@ function renderObs() {
       </div>
       <div class="obs-body">
         <div class="obs-top-row">
-          <button class="${pinClass}" onclick="startDrop('${obs.id}')">${pinStatus}</button>
-          ${pinCount > 0 ? `<button class="pin-btn" onclick="clearPins('${obs.id}')" style="color:#F44336;border-color:rgba(244,67,54,.4)">Clear Pins</button>` : ''}
+          <button class="pin-btn obs-clear-pins" onclick="clearPins('${obs.id}')" style="color:#F44336;border-color:rgba(244,67,54,.4);${pinCount > 0 ? '' : 'visibility:hidden'}">Clear Pins</button>
           <button class="obs-del" onclick="removeObs('${obs.id}')">Remove</button>
         </div>
+        <div class="mini-wrap" id="mini-${obs.id}">${miniMapHTML(obs, i)}</div>
         <div class="frow c1" style="margin-bottom:12px">
           <div class="fg"><label>Title / Location</label><input type="text" value="${esc(obs.title)}" placeholder="e.g. NW Parapet Corner — Open Lap Seam" onchange="updateObsField('${obs.id}','title',this.value)" oninput="updateObsField('${obs.id}','title',this.value)"></div>
         </div>
@@ -1015,6 +1120,7 @@ function renderObs() {
             <div class="pgrp">
               ${['immediate','urgent','maint'].map(p=>`<button class="pbtn${obs.priority===p?' on':''}" data-p="${p}" onclick="setPri('${obs.id}','${p}',this)">${PRI_LABELS[p]}</button>`).join('')}
             </div>
+            <div class="pri-hint" id="hint-${obs.id}">${obs.priority ? PRI_GUIDE[obs.priority] : 'Choose how soon this needs attention.'}</div>
           </div>
         </div>
         <div class="frow c1" style="margin-bottom:12px">
@@ -1091,6 +1197,47 @@ function removePhoto(obsId, idx) {
   save();
   renderObs();
 }
+// Small copy of the overhead image for the per-observation maps in the report, so a
+// 20-item report doesn't embed 20 full-size copies of the map.
+// open items from earlier reports at this property (filled in when the report is submitted)
+let CARRIED = [];
+let _thumbFor = null, _thumbData = null;
+function makeThumb() {
+  if (!S.overheadImage || _thumbFor === S.overheadImage) return Promise.resolve();
+  const src = S.overheadImage;
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const w = Math.min(700, im.naturalWidth), h = Math.round(im.naturalHeight * w / im.naturalWidth);
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        _thumbData = c.toDataURL('image/jpeg', 0.72); _thumbFor = src;
+      } catch (e) {}
+      res();
+    };
+    im.onerror = () => res();
+    im.src = src;
+  });
+}
+function thumbSrc() { return (_thumbFor === S.overheadImage && _thumbData) ? _thumbData : S.overheadImage; }
+// Reader-facing key for the three priority levels, with how many items fall in each
+function priorityGuideHTML() {
+  const defs = [
+    ['immediate', '#F44336', '#FFEBEE', '#C62828'],
+    ['urgent',    '#FF9800', '#FFF3E0', '#E65100'],
+    ['maint',     '#78909C', '#ECEFF1', '#546E7A']
+  ];
+  const cells = defs.map(([k, c, bg, tx], idx) => {
+    const n = S.observations.filter(o => o.priority === k).length;
+    return `<div style="flex:1;min-width:0;background:${bg};border-top:4px solid ${c};border-radius:6px;padding:9px 11px">
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:${tx}">Priority ${idx + 1} &middot; ${PRI_LABELS[k]}</div>
+      <div style="font-size:11.5px;color:#444;margin-top:4px;line-height:1.45">${PRI_GUIDE[k]}</div>
+      <div style="font-size:11px;font-weight:700;color:${tx};margin-top:6px">${n} item${n === 1 ? '' : 's'}</div>
+    </div>`;
+  }).join('');
+  return `<div class="pri-guide" style="display:flex;gap:8px;margin:0 0 20px;break-inside:avoid;page-break-inside:avoid">${cells}</div>`;
+}
 function updateObsStats() {
   const box = document.getElementById('obs-stats');
   if (!box) return;
@@ -1101,8 +1248,8 @@ function updateObsStats() {
   box.innerHTML = `
     <div class="ostat"><div class="ostat-n">${total}</div><div class="ostat-l">Total</div></div>
     <div class="ostat" style="border-color:rgba(244,67,54,.3)"><div class="ostat-n" style="color:#F44336">${imm}</div><div class="ostat-l">Immediate</div></div>
-    <div class="ostat" style="border-color:rgba(255,152,0,.3)"><div class="ostat-n" style="color:#FF9800">${urg}</div><div class="ostat-l">Urgent</div></div>
-    <div class="ostat" style="border-color:rgba(120,144,156,.3)"><div class="ostat-n" style="color:#78909C">${mnt}</div><div class="ostat-l">Maintenance</div></div>`;
+    <div class="ostat" style="border-color:rgba(255,152,0,.3)"><div class="ostat-n" style="color:#FF9800">${urg}</div><div class="ostat-l">Near-Term</div></div>
+    <div class="ostat" style="border-color:rgba(120,144,156,.3)"><div class="ostat-n" style="color:#78909C">${mnt}</div><div class="ostat-l">Plan Ahead</div></div>`;
 }
 
 // ─────────────────────────────────────────────
@@ -1165,15 +1312,21 @@ function buildReport() {
       const priBg = { immediate:'#FFEBEE', urgent:'#FFF3E0', season:'#FFFDE7', monitor:'#E8F5E9', maint:'#ECEFF1' };
       const priTxt = { immediate:'#C62828', urgent:'#E65100', season:'#F57F17', monitor:'#2E7D32', maint:'#546E7A' };
       const photos = obs.photos.map(p => `<img src="${p}" alt="Observation photo">`).join('');
+      const obsPins = Array.isArray(obs.pins) ? obs.pins : [];
+      // small roof map showing just this observation's pin(s)
+      const miniMap = (S.overheadImage && obsPins.length) ? `<div class="rpt-minimap"><img src="${thumbSrc()}" alt="Location on roof">${obsPins.map(p => `<div class="rpt-minipin" style="left:${p.x*100}%;top:${p.y*100}%"><div class="rpt-pin-b" style="background:${color}"><span>${i+1}</span></div></div>`).join('')}</div>` : '';
       obsHTML += `<div class="rpt-obs" data-n="${i+1}">
         <div class="rpt-obs-hdr">
           <div class="rpt-obs-num" style="background:${color}">${i+1}</div>
           <div class="rpt-obs-title">${esc(obs.title)||'Untitled'}</div>
           ${obs.priority?`<span style="font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:${priBg[obs.priority]||'#f0f0f0'};color:${priTxt[obs.priority]||'#333'}">${priLabel}</span>`:''}
         </div>
-        <div class="rpt-obs-grid">
+        <div class="rpt-obs-row">
+        <div class="rpt-obs-grid${miniMap ? ' stack' : ''}">
           <div class="rof"><div class="rof-lbl">Observation</div><div class="rof-val">${esc(obs.description)||'—'}</div></div>
           <div class="rof"><div class="rof-lbl">Corrective Action</div><div class="rof-val">${esc(obs.corrective)||'—'}</div></div>
+        </div>
+        ${miniMap}
         </div>
         ${photos?`<div class="rpt-photos">${photos}</div>`:''}
       </div>`;
@@ -1194,7 +1347,7 @@ function buildReport() {
         </div>
       </div>`).join('');
     }).join('');
-    mapHTML = `<div class="rpt-mapbox" style="position:relative;display:inline-block;max-width:100%">
+    mapHTML = `<div class="rpt-mapbox" style="position:relative;display:inline-block;max-width:min(100%,5in)">
       <img src="${S.overheadImage}" style="max-width:100%;display:block;border-radius:6px;border:1px solid #e0e0e0">
       ${pins}
     </div>`;
@@ -1203,6 +1356,28 @@ function buildReport() {
   // Overall condition
   const ocLabels = { excellent:'Excellent', good:'Good', fair:'Fair', poor:'Poor', critical:'Critical' };
   const ocClass = { excellent:'rc-excellent', good:'rc-good', fair:'rc-fair', poor:'rc-poor', critical:'rc-critical' };
+
+  // Page-1 summary: headline numbers, the priority key, and the executive summary
+  const stat = (label, val) => val ? `<div style="flex:1;min-width:0;border:1px solid #e3e8e5;border-radius:6px;padding:9px 12px"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888">${label}</div><div style="font-size:14px;font-weight:700;color:#1a1a1a;margin-top:3px">${val}</div></div>` : '';
+  const statStrip = [
+    stat('Overall Condition', S.overallCond ? `<span class="rcb ${ocClass[S.overallCond]||''}">${ocLabels[S.overallCond]||''}</span>` : ''),
+    stat('Est. Remaining Life', esc(S.lifeRange)),
+    stat('Recommended Action', esc(S.recAction)),
+    stat('Next Inspection', esc(S.nextInspect))
+  ].join('');
+  const summaryHTML = (statStrip || S.summary || S.observations.length) ? `<div class="rpt-sec">
+    <div class="rpt-h2">Inspection Summary</div>
+    ${statStrip ? `<div style="display:flex;gap:8px;margin-bottom:16px;break-inside:avoid;page-break-inside:avoid">${statStrip}</div>` : ''}
+    ${S.observations.length ? priorityGuideHTML() : ''}
+    ${S.summary ? `<div class="rof-lbl">Executive Summary</div><div class="boiler">${esc(S.summary)}</div>` : ''}
+  </div>` : '';
+  const preparedBy = `<div style="font-size:11px;color:#666;line-height:1.6;margin-top:14px"><strong style="color:#444">Prepared by</strong> ${esc(S.inspector)||'—'}, Altera Roof Services Ltd. &middot; Box 21191 Maple Ridge RPO Square, Maple Ridge, BC V2X 1P7 &middot; $2M liability insurance and WCB coverage</div>`;
+  // Items recommended in earlier reports at this property that are still not complete (no prices)
+  const carriedHTML = (CARRIED && CARRIED.length) ? `<div class="rpt-sec">
+    <div class="rpt-h2">Open Items from Previous Inspections</div>
+    <p class="boiler" style="margin-bottom:10px">These items were recommended in earlier reports for this property and are not yet recorded as completed.</p>
+    <table class="insp-tbl"><thead><tr><th>Item</th><th>Recommended Work</th><th>Priority</th><th>First Reported</th></tr></thead><tbody>${CARRIED.map(r => `<tr><td>${esc(r.title) || 'Item'}</td><td style="font-size:12px;color:#555">${esc(r.corrective) || '—'}</td><td>${esc(PRI_LABELS[r.priority] || r.priority || '—')}</td><td style="font-size:12px;color:#666">${esc(r.report_num || '')}${r.report_date ? '<br>' + esc(fmtDate(r.report_date)) : ''}</td></tr>`).join('')}</tbody></table>
+  </div>` : '';
 
   document.getElementById('rpt-body').innerHTML = `
   <div class="rpt-hdr">
@@ -1217,27 +1392,19 @@ function buildReport() {
     </div>
   </div>
 
-  <div class="rpt-sec">
-    <div class="rpt-h2">Property / Job Site</div>
-    <div class="rpt-info-grid">
-      <div class="rpt-info-item"><strong>Property:</strong> ${esc(S.propName)||'—'}</div>
-      <div class="rpt-info-item"><strong>Type:</strong> ${esc(S.propType)||'—'}</div>
-      <div class="rpt-info-item"><strong>Job Site Address:</strong> ${esc(propAddr)||'—'}</div>
-      <div class="rpt-info-item"><strong>Building Age:</strong> ${esc(S.bldgAge)||'—'}</div>
-      <div class="rpt-info-item"><strong>Storeys:</strong> ${esc(S.storeys)||'—'}</div>
-    </div>
-    ${S.overallCond ? `<div style="margin-top:14px"><span style="font-size:12px;font-weight:600;color:#555;margin-right:8px">Overall Condition:</span><span class="rcb ${ocClass[S.overallCond]||''}">${ocLabels[S.overallCond]||''}</span></div>` : ''}
-    ${S.replacementValue ? `<div style="margin-top:10px;font-size:13px;color:#555"><strong style="color:#1a1a1a">Approx. Roof Replacement Value:</strong> ${fmt$(S.replacementValue)}</div>` : ''}
-  </div>
+  ${summaryHTML}
 
   <div class="rpt-sec">
-    <div class="rpt-h2">Owner / Client Contact</div>
+    <div class="rpt-h2">Property &amp; Client</div>
     <div class="rpt-info-grid">
-      <div class="rpt-info-item"><strong>Name:</strong> ${esc(S.ownerName)||'—'}</div>
-      <div class="rpt-info-item"><strong>Company:</strong> ${esc(S.ownerCo)||'—'}</div>
-      <div class="rpt-info-item"><strong>Phone:</strong> ${esc(S.ownerPhone)||'—'}</div>
-      <div class="rpt-info-item"><strong>Email:</strong> ${esc(S.ownerEmail)||'—'}</div>
+      <div class="rpt-info-item"><strong>Property:</strong> ${esc(S.propName)||'—'}</div>
+      <div class="rpt-info-item"><strong>Client:</strong> ${esc(S.ownerName)||'—'}${S.ownerCo ? ', ' + esc(S.ownerCo) : ''}</div>
+      <div class="rpt-info-item"><strong>Job Site Address:</strong> ${esc(propAddr)||'—'}</div>
+      <div class="rpt-info-item"><strong>Phone / Email:</strong> ${[S.ownerPhone, S.ownerEmail].filter(Boolean).map(esc).join(' · ') || '—'}</div>
+      <div class="rpt-info-item"><strong>Type:</strong> ${esc(S.propType)||'—'}</div>
+      <div class="rpt-info-item"><strong>Building Age / Storeys:</strong> ${esc(S.bldgAge)||'—'} / ${esc(S.storeys)||'—'}</div>
       ${S.ownerAddress ? `<div class="rpt-info-item"><strong>Mailing Address:</strong> ${esc(S.ownerAddress)}</div>` : ''}
+      ${S.replacementValue ? `<div class="rpt-info-item"><strong>Approx. Roof Replacement Value:</strong> ${fmt$(S.replacementValue)}</div>` : ''}
     </div>
   </div>
 
@@ -1252,9 +1419,20 @@ function buildReport() {
       <div class="rpt-info-item"><strong>Manufacturer:</strong> ${esc(S.mfr)||'—'}</div>
       <div class="rpt-info-item"><strong>Warranty:</strong> ${esc(S.warranty)||'—'}${S.warrantyExp?' ('+esc(S.warrantyExp)+')':''}</div>
       <div class="rpt-info-item"><strong>Last Serviced:</strong> ${esc(S.lastService)||'—'}</div>
-      <div class="rpt-info-item"><strong>Weather:</strong> ${esc(S.weather)||'—'}${S.temp?' / '+esc(S.temp)+'°C':''}</div>
     </div>
     ${S.repairHistory?`<div style="margin-top:12px;font-size:13px;color:#555"><strong>Repair History:</strong> ${esc(S.repairHistory)}</div>`:''}
+  </div>
+
+  <div class="rpt-sec">
+    <div class="rpt-h2">Scope of Inspection</div>
+    <div class="rpt-info-grid">
+      <div class="rpt-info-item"><strong>Inspection Date:</strong> ${fmtDate(S.reportDate)||'—'}</div>
+      <div class="rpt-info-item"><strong>Inspected By:</strong> ${esc(S.inspector)||'—'}</div>
+      <div class="rpt-info-item"><strong>Weather:</strong> ${esc(S.weather)||'Not recorded'}${S.temp?' / '+esc(S.temp)+'°C':''}</div>
+      <div class="rpt-info-item"><strong>Method:</strong> Visual, non-destructive</div>
+    </div>
+    <p class="boiler" style="margin-top:10px">This was a visual inspection of the accessible roof areas. No core cuts, infrared scans or moisture surveys were performed unless noted in the findings.</p>
+    ${S.limitations ? `<div style="margin-top:8px;break-inside:avoid;page-break-inside:avoid"><div class="rof-lbl">Limitations / Areas Not Accessed</div><div class="boiler">${esc(S.limitations)}</div></div>` : ''}
   </div>
 
   ${inspRows ? `<div class="rpt-sec">
@@ -1271,11 +1449,13 @@ function buildReport() {
     ${obsHTML}
   </div>` : ''}
 
-  ${S.summary||S.scope ? `<div class="rpt-sec">
-    <div class="rpt-h2">Summary &amp; Recommendations</div>
-    ${S.summary?`<div style="margin-bottom:14px"><div class="rof-lbl">Executive Summary</div><div class="boiler">${esc(S.summary)}</div></div>`:''}
-    ${S.scope?`<div><div class="rof-lbl">Recommended Scope</div><div class="boiler">${esc(S.scope)}</div></div>`:''}
-  </div>` : ''}
+  ${carriedHTML}
+
+  ${S.scope ? `<div class="rpt-sec" style="break-inside:avoid;page-break-inside:avoid">
+    <div class="rpt-h2">Recommended Next Steps</div>
+    <div class="boiler">${esc(S.scope)}</div>
+    ${preparedBy}
+  </div>` : `<div class="rpt-sec" style="break-inside:avoid;page-break-inside:avoid">${preparedBy}</div>`}
   `;
 }
 
@@ -1304,22 +1484,23 @@ function buildRepairsHTML() {
     const n = i + 1;
     const pri = o.priority ? PRI_LABELS[o.priority] : '—';
     const color = o.priority ? PRI_COLORS[o.priority] : '#5AAA72';
-    return `<tr class="rp-row" data-n="${n}">
+    return `<tr class="rp-row" data-n="${n}" data-pri="${o.priority || ''}">
       <td class="rp-n"><span class="rp-dot" style="background:${color}">${n}</span></td>
       <td class="rp-item"><div class="rp-title" contenteditable="true">${esc(o.title) || 'Untitled'}</div><div class="rp-act" contenteditable="true">${esc(o.corrective) || '—'}</div></td>
       <td class="rp-pri">${pri}</td>
       <td class="rp-price"><span class="rp-dollar">$</span><input class="rp-price-in" type="text" inputmode="decimal" placeholder="0.00" data-n="${n}"></td>
-      <td class="rp-dec"><label><input type="radio" name="dec-${n}" value="approve" data-n="${n}"> Approve</label><label><input type="radio" name="dec-${n}" value="defer" data-n="${n}"> Defer</label></td>
+      <td class="rp-dec"><label><input type="radio" name="dec-${n}" value="approve" data-n="${n}"> Approve</label><label><input type="radio" name="dec-${n}" value="defer" data-n="${n}"> Defer</label><a class="rp-clear no-print" data-n="${n}" title="Clear this decision">&#10005; clear</a></td>
     </tr>`;
   }).join('');
   return `
     <div class="rpt-sec">
       <div class="rpt-h2">Recommended Repairs &amp; Pricing</div>
-      <p class="rp-intro">Each item below is one-time repair work found during this inspection. For every item, mark <strong>Approve</strong> to have us complete it now, or <strong>Defer</strong> to plan it for a future budget. Only approved items are included in the total and in the work order.</p>
+      <p class="rp-intro">Each item below is one-time repair work found during this inspection. Please let us know which items you would like completed now (<strong>Approve</strong>) and which you would like to plan for a future budget (<strong>Defer</strong>).</p>
       <div class="rp-controls no-print">
         <label>GST % <input type="text" id="rp-gst" value="5" inputmode="decimal" style="width:48px"></label>
         <span id="rp-status" class="rp-status"></span>
         <span style="flex:1"></span>
+        <button type="button" class="rp-btn2" onclick="clearDecisions()">&#10005; Clear all decisions</button>
         <button type="button" onclick="saveRepairs()">💾 Save decisions to repair database</button>
         <button type="button" onclick="createWorkOrder()">📋 Create Work Order</button>
       </div>
@@ -1327,14 +1508,25 @@ function buildRepairsHTML() {
         <thead><tr><th style="width:34px">#</th><th>Item / Corrective Action</th><th style="width:92px">Priority</th><th style="width:112px;text-align:right">Price</th><th style="width:104px">Client Decision</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <table class="price-tbl" style="margin-top:12px;max-width:380px;margin-left:auto">
+      <table class="price-tbl rp-sum" style="margin-top:12px;max-width:380px;margin-left:auto">
         <tbody>
           <tr><td>Approved items subtotal</td><td id="rp-sub">$0.00</td></tr>
           <tr><td>GST (<span id="rp-gst-lbl">5</span>%)</td><td id="rp-gstamt">$0.00</td></tr>
           <tr class="tot"><td><strong>Total approved + GST</strong></td><td><strong id="rp-total">$0.00</strong></td></tr>
         </tbody>
       </table>
-      <p class="rp-ref">For reference — all recommended items together: <strong id="rp-all">$0.00</strong> including GST.</p>
+      <div class="rpt-h2" style="margin-top:18px">Budget Outlook</div>
+      <p class="rp-intro">The same recommendations grouped by when they should be funded. Estimates, before GST.</p>
+      <table class="price-tbl bo-tbl" style="max-width:520px">
+        <thead><tr><th>When</th><th style="text-align:center">Items</th><th>Estimated cost</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Do now</strong> &middot; Priority 1, Immediate</td><td id="bo-n-immediate" style="text-align:center">0</td><td id="bo-t-immediate">$0.00</td></tr>
+          <tr><td><strong>Within 12 months</strong> &middot; Priority 2, Near-Term</td><td id="bo-n-urgent" style="text-align:center">0</td><td id="bo-t-urgent">$0.00</td></tr>
+          <tr><td><strong>Next budget year</strong> &middot; Priority 3, Plan Ahead</td><td id="bo-n-maint" style="text-align:center">0</td><td id="bo-t-maint">$0.00</td></tr>
+          <tr class="tot"><td>Total</td><td></td><td id="bo-total">$0.00</td></tr>
+          <tr><td colspan="3" style="font-size:11px;color:#777;font-weight:400;text-align:left">GST is added to approved work on the approval page.</td></tr>
+        </tbody>
+      </table>
     </div>
     <div class="rpt-sec" id="deferred-sec" style="display:none">
       <div class="rpt-h2">Deferred Items — Planned for a Future Budget</div>
@@ -1344,7 +1536,7 @@ function buildRepairsHTML() {
     </div>
     <div class="rpt-sec">
       <div class="rpt-h2">Repair Approval</div>
-      <p class="boiler" contenteditable="true">By signing below, the client authorizes Altera Roof Services Ltd. to complete the items marked <strong>Approve</strong> above for a total of <strong id="ap-total">$0.00</strong> (including GST). Items marked <strong>Defer</strong> are not part of this approval. This approval covers repair work only and does not enroll the client in any ongoing maintenance program.</p>
+      <p class="boiler" contenteditable="true">By signing below, the client authorizes Altera Roof Services Ltd. to complete <span class="dec-on">the items marked <strong>Approve</strong> above for a total of <strong id="ap-total">$0.00</strong> (including GST). Items marked <strong>Defer</strong> are not part of this approval.</span><span class="dec-off">the items the client selects from the list above, at the prices shown (plus GST).</span> This approval covers repair work only and does not enroll the client in any ongoing maintenance program.</p>
       <div class="sig-block">
         <div><div class="sig-line">Signature</div><div class="sig-line" style="margin-top:12px">Printed Name</div></div>
         <div><div class="sig-line">Date</div><div class="sig-line" style="margin-top:12px">PO #</div></div>
@@ -1363,7 +1555,7 @@ function buildRepairsHTML() {
 function officeRuntime() {
   const DATA = JSON.parse(document.getElementById('__office_data').textContent);
   const $ = (id) => document.getElementById(id);
-  const PRI_LABELS = { immediate: 'Immediate', urgent: 'Urgent', maint: 'Maintenance' };
+  const PRI_LABELS = { immediate: 'Immediate', urgent: 'Near-Term', maint: 'Plan Ahead' };
   const rows = Array.from(document.querySelectorAll('.rp-row'));
   const LS_KEY = 'altera-office:' + (DATA.reportNum || '') + ':' + (DATA.propName || '');
 
@@ -1406,8 +1598,10 @@ function officeRuntime() {
     const gstPct = toNum($('rp-gst').value);
     let approved = 0, all = 0, defTotal = 0, nA = 0, nD = 0, nU = 0;
     let defRows = '';
+    const bo = { immediate: [0, 0], urgent: [0, 0], maint: [0, 0] };
     rows.forEach(tr => {
       const price = toNum(tr.querySelector('.rp-price-in').value);
+      if (bo[tr.dataset.pri]) { bo[tr.dataset.pri][0]++; bo[tr.dataset.pri][1] += price; }
       const dec = decisionOf(tr);
       all += price;
       tr.classList.toggle('is-approve', dec === 'approve');
@@ -1425,7 +1619,9 @@ function officeRuntime() {
     $('rp-gstamt').textContent = money(gst);
     $('rp-total').textContent = money(approved + gst);
     $('ap-total').textContent = money(approved + gst);
-    $('rp-all').textContent = money(all * (1 + gstPct / 100));
+    if ($('rp-all')) $('rp-all').textContent = money(all * (1 + gstPct / 100));
+    Object.keys(bo).forEach(k => { if ($('bo-n-' + k)) { $('bo-n-' + k).textContent = bo[k][0]; $('bo-t-' + k).textContent = money(bo[k][1]); } });
+    if ($('bo-total')) $('bo-total').textContent = money(all);
     $('deferred-sec').style.display = nD ? 'block' : 'none';
     $('deferred-body').innerHTML = defRows;
     $('def-total').textContent = money(defTotal);
@@ -1471,14 +1667,15 @@ function officeRuntime() {
       const photos = obs ? Array.from(obs.querySelectorAll('.rpt-photos img')).map(i => i.src) : [];
       const pri = textOf(tr.querySelector('.rp-pri'));
       const color = tr.querySelector('.rp-dot').style.background;
+      const mm = obs ? obs.querySelector('.rpt-minimap') : null;
       return '<div class="wo-item">' +
         '<div class="rpt-obs-hdr"><div class="rpt-obs-num" style="background:' + color + '">' + n + '</div>' +
         '<div class="rpt-obs-title">' + esc(textOf(tr.querySelector('.rp-title'))) + '</div>' +
         '<span class="wo-pri">' + esc(pri) + '</span></div>' +
-        '<div class="rpt-obs-grid">' +
+        '<div class="rpt-obs-row"><div class="rpt-obs-grid' + (mm ? ' stack' : '') + '">' +
         '<div class="rof"><div class="rof-lbl">What was found</div><div class="rof-val">' + esc(found || '—').replace(/\n/g, '<br>') + '</div></div>' +
         '<div class="rof"><div class="rof-lbl">Work to complete</div><div class="rof-val wo-work">' + esc(textOf(tr.querySelector('.rp-act'))).replace(/\n/g, '<br>') + '</div></div>' +
-        '</div>' +
+        '</div>' + (mm ? mm.outerHTML : '') + '</div>' +
         (photos.length ? '<div class="rpt-photos">' + photos.map(s => '<img src="' + s + '" alt="Reference photo">').join('') + '</div>' : '') +
         '<div class="wo-check"><span class="wo-box"></span> Work completed &nbsp;&nbsp;&nbsp; <span class="wo-box"></span> Completion photos taken' +
         '<span class="wo-line">Completed by</span><span class="wo-line">Date</span></div>' +
@@ -1660,8 +1857,19 @@ function officeRuntime() {
     const pi = tr.querySelector('.rp-price-in');
     pi.addEventListener('input', recalc);
     pi.addEventListener('blur', function () { if (pi.value.trim() !== '') { pi.value = toNum(pi.value).toFixed(2); recalc(); } });
-    tr.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', recalc));
+    tr.querySelectorAll('input[type=radio]').forEach(r => {
+      r.addEventListener('change', recalc);
+      // click the already-selected option again to un-select it
+      r.addEventListener('mousedown', function () { r._was = r.checked; });
+      r.addEventListener('click', function () { if (r._was) { r.checked = false; r._was = false; recalc(); } });
+    });
+    const cl = tr.querySelector('.rp-clear');
+    if (cl) cl.addEventListener('click', function () { tr.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; }); recalc(); });
   });
+  window.clearDecisions = function () {
+    rows.forEach(tr => tr.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; }));
+    recalc();
+  };
   if ($('rp-gst')) $('rp-gst').addEventListener('input', recalc);
   restore();
   recalc();
@@ -1734,6 +1942,14 @@ function buildOfficeReportHTML() {
   .rpt-obs-title{font-weight:600;font-size:14px;color:#1a1a1a;flex:1}
   .rpt-pb{font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
   .rpt-obs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+  .rpt-obs-row{display:flex;gap:16px;align-items:flex-start}
+  .rpt-obs-row>.rpt-obs-grid{flex:1;min-width:0}
+  .rpt-obs-grid.stack{grid-template-columns:1fr}
+  .rpt-minimap{position:relative;width:2.5in;max-width:42%;flex:none;border:1px solid #ddd;border-radius:5px;background:#f4f4f4}
+  .rpt-minimap img{width:100%;height:auto;display:block;border-radius:4px}
+  .rpt-minipin{position:absolute;transform:translate(-50%,-100%);z-index:5}
+  .rpt-minipin .rpt-pin-b{width:20px;height:20px;font-size:9px}
+  @media(max-width:580px){.rpt-obs-row{flex-direction:column}.rpt-minimap{max-width:100%}}
   .rof{font-size:13px}
   .rof-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:3px}
   .rof-val{color:#333;line-height:1.55}
@@ -1772,9 +1988,9 @@ function buildOfficeReportHTML() {
     .rpt-sec{break-inside:auto;padding:16px 6px}
     .rpt-hdr{break-inside:avoid;page-break-inside:avoid;border-radius:6px}
     .rpt-h1,.rpt-h2{break-after:avoid;page-break-after:avoid}
-    .rpt-obs-hdr,.rpt-obs-grid,.rpt-info-grid,.rpt-map-wrap,.sig-block,.rpt-photos img{break-inside:avoid;page-break-inside:avoid}
+    .rpt-obs-hdr,.rpt-obs-row,.rpt-obs-grid,.rpt-info-grid,.rpt-map-wrap,.sig-block,.rpt-photos img{break-inside:avoid;page-break-inside:avoid}
     .rpt-sec:has(.sig-block){break-inside:avoid;page-break-inside:avoid}
-    .rpt-obs-hdr,.rpt-obs-grid{break-after:avoid;page-break-after:avoid}
+    .rpt-obs-hdr,.rpt-obs-row,.rpt-obs-grid{break-after:avoid;page-break-after:avoid}
     .insp-tbl tr,.price-tbl tr{break-inside:avoid;page-break-inside:avoid}
     .insp-tbl thead,.price-tbl thead{display:table-header-group}
     .rpt-map-wrap img{max-height:7.5in}
@@ -1802,10 +2018,22 @@ function buildOfficeReportHTML() {
   .rp-price-in{width:78px;text-align:right;border:1px solid #d5ddd8;border-radius:5px;padding:5px 7px;font:inherit;font-size:13px;color:#1a1a1a}
   .rp-dec label{display:block;font-size:12px;color:#444;cursor:pointer;margin-bottom:4px;white-space:nowrap}
   .rp-dec input{margin-right:6px;accent-color:#2D5A3D}
+  .dec-off{display:none}
+  .rp-clear{display:inline-block;font-size:11px;color:#999;cursor:pointer;text-decoration:underline;margin-top:2px}
+  .rp-clear:hover{color:#B3261E}
+  .rp-controls .rp-btn2{background:#fff;color:#2D5A3D;border:1px solid #2D5A3D}
+  .rp-controls .rp-btn2:hover{background:#F3FAF5}
+  .tb-chk{display:inline-flex;align-items:center;gap:6px;color:#E8F2EC;font-size:12px;cursor:pointer;margin-right:6px}
   .rp-tbl tr.is-approve td{background:#F3FAF5}
   .rp-tbl tr.is-defer td{background:#FAFAFA;color:#888}
   .rp-ref{font-size:12px;color:#777;margin:12px 0 0}
   @media print{
+    /* Client decisions are for the office only — kept off the client's PDF unless the toolbar box is ticked */
+    body:not(.show-dec) .rp-dec,body:not(.show-dec) .rp-tbl thead th:last-child{display:none!important}
+    body:not(.show-dec) .rp-sum,body:not(.show-dec) #deferred-sec{display:none!important}
+    body:not(.show-dec) .dec-on{display:none!important}
+    body:not(.show-dec) .dec-off{display:inline!important}
+    body:not(.show-dec) .rp-tbl tr.is-approve td,body:not(.show-dec) .rp-tbl tr.is-defer td{background:transparent!important;color:inherit!important}
     .rp-controls{display:none!important}
     .rp-price-in{border:none;padding:0;width:auto;text-align:right;background:transparent}
     .rp-tbl tr{break-inside:avoid;page-break-inside:avoid}
@@ -1817,6 +2045,7 @@ function buildOfficeReportHTML() {
   <div class="toolbar">
     <span>Click any text to edit it. Enter prices and mark each repair Approve or Defer below, then print or create the work order.</span>
     <div class="btns">
+      <label class="tb-chk"><input type="checkbox" onchange="document.body.classList.toggle('show-dec',this.checked)"> Show decisions on printout</label>
       <button onclick="window.print()">🖨 Print / Save as PDF</button>
       <button class="sec" onclick="createWorkOrder()">📋 Work Order</button>
       <button class="sec" onclick="document.getElementById('proposal-builder').scrollIntoView({behavior:'smooth'})">🛠 Maintenance Proposal</button>
@@ -2257,6 +2486,14 @@ async function submitToOffice() {
     // (alongside a little metadata for job history) instead of raw form
     // data. The server just uploads it as-is; no document generation
     // library involved, so none of the Word-format quirks can happen here.
+    // Pull in anything recommended before at this property that is still open
+    CARRIED = [];
+    if (S.propertyId) {
+      try {
+        const rr = await callDataApi('property_repairs', { property_id: S.propertyId });
+        CARRIED = (rr.repairs || []).filter(x => x.status === 'not_complete' && x.report_num !== S.reportNum);
+      } catch (e) { console.error('Could not load earlier open items (non-fatal):', e); }
+    }
     const html = buildOfficeReportHTML();
     const res = await fetch(SUBMIT_ENDPOINT, {
       method: 'POST',
