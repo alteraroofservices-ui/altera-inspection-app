@@ -2221,18 +2221,41 @@ function closeHistoryModal() {
 // ─────────────────────────────────────────────
 // AUTO-FILL OVERHEAD MAP FROM PROPERTY ADDRESS
 // ─────────────────────────────────────────────
+// The Maps key only works from Altera's own sites. Google accepts such a key for address lookups
+// made through its map script, not through the plain web address, so the script is loaded once, when needed.
+let mapsScriptReady = null;
+function loadMapsScript() {
+  if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
+  if (mapsScriptReady) return mapsScriptReady;
+  mapsScriptReady = new Promise((resolve, reject) => {
+    window.__alteraMapsReady = () => resolve();
+    window.gm_authFailure = () => reject(new Error('Google refused the map key. Check that billing is on for the Google Cloud project.'));
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://maps.googleapis.com/maps/api/js?' + new URLSearchParams({ key: GOOGLE_MAPS_API_KEY, callback: '__alteraMapsReady', loading: 'async', v: 'weekly' });
+    s.onerror = () => { mapsScriptReady = null; reject(new Error('Google Maps could not be reached. Check your connection and try again.')); };
+    document.head.appendChild(s);
+  });
+  return mapsScriptReady;
+}
+
 async function geocodeAddress(fullAddress) {
   // Geocoding first gives us precise rooftop-level coordinates, which
   // centers the satellite image far more accurately than just handing
   // Google a raw address string and letting Static Maps guess.
-  const params = new URLSearchParams({ address: fullAddress, key: GOOGLE_MAPS_API_KEY });
-  const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?${params.toString()}`);
-  const data = await res.json();
-  if (data.status !== 'OK' || !data.results || !data.results.length) {
-    throw new Error('Could not locate that address (' + (data.status || 'unknown error') + '). Double check the address on the Property step.');
+  await loadMapsScript();
+  const { Geocoder } = await google.maps.importLibrary('geocoding');
+  let results;
+  try {
+    ({ results } = await new Geocoder().geocode({ address: fullAddress }));
+  } catch (e) {
+    throw new Error('Could not locate that address (' + ((e && e.code) || 'unknown error') + '). Double check the address on the Property step.');
   }
-  const loc = data.results[0].geometry.location;
-  return { lat: loc.lat, lng: loc.lng };
+  if (!results || !results.length) {
+    throw new Error('Could not locate that address (ZERO_RESULTS). Double check the address on the Property step.');
+  }
+  const loc = results[0].geometry.location;
+  return { lat: loc.lat(), lng: loc.lng() };
 }
 
 function buildStaticMapUrl(zoom, lat, lng) {
